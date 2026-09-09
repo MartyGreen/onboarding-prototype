@@ -496,7 +496,7 @@ export default function NewDocumentPage() {
   const [tags, setTags] = useState(existingDoc?.tags || []);
   const [tagInput, setTagInput] = useState('');
   const [tagDropdownOpen, setTagDropdownOpen] = useState(false);
-  const [tagCircleOnly, setTagCircleOnly] = useState(true);
+  // tagCircleOnly removed — при пустом поле показываем теги круга, при вводе ищем по всем
   const [tagHintVisible, setTagHintVisible] = useState(true);
   const tagInputRef = useRef(null);
   const tagDropdownRef = useRef(null);
@@ -537,16 +537,16 @@ export default function NewDocumentPage() {
   const currentTable = storageType === 'external' ? extTable : table;
   const tablePresetTags = tableTagsPreset[currentTable] || [];
 
-  // Пул тегов: пресет таблицы (приоритет) + тоггл ON → теги круга, OFF → все теги
-  const baseTags = (tagCircleOnly && owner) ? ownerTags : allTagsPool;
-  const poolTags = [...new Set([...tablePresetTags, ...baseTags])];
+  // Пул тегов: при пустом поле — пресет таблицы + теги круга, при вводе — поиск по всем
+  const idleTags = [...new Set([...tablePresetTags, ...ownerTags])];
+  const searchPool = [...new Set([...tablePresetTags, ...allTagsPool])];
 
   // Фильтрация тегов в дропдауне
   const filteredPopularTags = tagInput.trim()
-    ? poolTags.filter(t => t.toLowerCase().includes(tagInput.toLowerCase()) && !tags.includes(t))
-    : poolTags.filter(t => !tags.includes(t));
+    ? searchPool.filter(t => t.toLowerCase().includes(tagInput.toLowerCase()) && !tags.includes(t))
+    : idleTags.filter(t => !tags.includes(t));
 
-  const showCreateOption = tagInput.trim() && !poolTags.some(t => t.toLowerCase() === tagInput.trim().toLowerCase()) && !tags.includes(tagInput.trim());
+  const showCreateOption = tagInput.trim() && !searchPool.some(t => t.toLowerCase() === tagInput.trim().toLowerCase()) && !tags.includes(tagInput.trim());
 
   const addTag = (tag) => {
     const trimmed = tag.trim();
@@ -1123,34 +1123,6 @@ export default function NewDocumentPage() {
                       padding: 'var(--spacing-1-5x) 0',
                     }}
                   >
-                    {/* Тоггл «Используемые в выбранном круге» — только когда круг выбран */}
-                    {owner && (
-                    <div
-                      className="flex items-center justify-between"
-                      style={{ padding: 'var(--spacing-2-5x) var(--spacing-5x)', borderBottom: '1px solid var(--translucent-primitives-neutral-2)' }}
-                      onMouseDown={(e) => e.preventDefault()}
-                    >
-                      <span style={{ fontFamily: 'var(--font-family-tt-norms-tochka-extended)', fontWeight: 500, fontSize: '13px', lineHeight: '17px', letterSpacing: '0.01em', color: 'var(--primitive-secondary)' }}>
-                        Используемые в выбранном круге
-                      </span>
-                      <button
-                        className="relative shrink-0 border-none p-0 transition-colors duration-200"
-                        style={{
-                          width: '56px',
-                          height: '32px',
-                          borderRadius: 'var(--rounding-4x)',
-                          background: tagCircleOnly ? 'var(--bg-brand)' : 'var(--container-transparent-2)',
-                          cursor: 'pointer',
-                        }}
-                        onClick={() => setTagCircleOnly(prev => !prev)}
-                      >
-                        <div
-                          className="absolute rounded-full bg-white transition-[left] duration-200"
-                          style={{ top: '50%', transform: 'translateY(-50%)', width: '24px', height: '24px', left: tagCircleOnly ? 'auto' : '4px', right: tagCircleOnly ? '4px' : 'auto' }}
-                        />
-                      </button>
-                    </div>
-                    )}
                     <div className="overflow-y-auto" style={{ maxHeight: '240px' }}>
                       {filteredPopularTags.map(tag => (
                         <button
