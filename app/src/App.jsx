@@ -9,7 +9,6 @@ import DocumentListPage from './pages/DocumentListPage';
 import DocumentPage from './pages/DocumentPage';
 import NewDocumentPage from './pages/NewDocumentPage';
 import EditFieldsPage from './pages/EditFieldsPage';
-import EditDocumentPage from './pages/EditDocumentPage';
 import BiApiMethodsPage from './pages/BiApiMethodsPage';
 import BiApiMethodPage from './pages/BiApiMethodPage';
 import EditBiApiMethodPage from './pages/EditBiApiMethodPage';

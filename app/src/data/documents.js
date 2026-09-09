@@ -60,7 +60,7 @@ export const documents = [
     roles: [
       { name: 'READ_ECOM_DATA', label: 'Запросить роль' },
     ],
-    tags: ['E-Commerce', 'Продажи', 'Клиенты', 'Сырые данные'],
+    tags: ['E-Commerce', 'Продажи', 'Клиенты', 'Сырые данные', 'STAGE', 'GreenPlum', 'ETL', 'Партнёры'],
     fields: [
       { name: 'id', type: 'bigint', description: 'PK' },
       { name: 'seller_code', type: 'varchar(20)', description: '' },
@@ -134,7 +134,7 @@ export const documents = [
       { name: 'READ_HUNTFLOW', label: 'Запросить роль' },
       { name: 'WRITE_HUNTFLOW', label: 'Запросить роль' },
     ],
-    tags: ['HR', 'Huntflow', 'Справочник', 'ETL'],
+    tags: ['HR', 'Huntflow', 'Справочник', 'ETL', 'ClickHouse', 'API', 'Интеграция'],
     fields: [
       { name: 'id', type: 'bigint', description: 'PK' },
       { name: 'dictionary_name', type: 'varchar(255)', description: 'Название справочника' },
@@ -220,7 +220,7 @@ export const documents = [
       { name: 'READ_PERSONALKA', label: 'Запросить роль' },
       { name: 'READ_PERSONALKA_01', label: 'Запросить роль' },
     ],
-    tags: ['Аналитика', 'Витрина', 'E-Commerce', 'Продажи'],
+    tags: ['Аналитика', 'Витрина', 'E-Commerce', 'Продажи', 'GreenPlum', 'KPI', 'Воронка'],
     fields: [
       { name: 'id', type: 'bigint', description: 'PK' },
       { name: 'customer_code', type: 'character varying(15)', description: 'Код клиента в системе ЭДО' },
@@ -282,7 +282,7 @@ export const documents = [
     roles: [
       { name: 'READ_SETTLEMENT', label: 'Запросить роль' },
     ],
-    tags: ['Финансы', 'Расчёты', 'DWH', 'Отчётность'],
+    tags: ['Финансы', 'Расчёты', 'DWH', 'Отчётность', 'Oracle', 'Регуляторика', 'Бухгалтерия'],
     fields: [
       { name: 'id', type: 'bigint', description: 'PK' },
       { name: 'settlement_id', type: 'varchar(50)', description: 'Идентификатор расчётной операции' },
@@ -374,7 +374,7 @@ export const documents = [
     roles: [
       { name: 'PUBLIC', label: 'PUBLIC' },
     ],
-    tags: ['Чат', 'Сообщения', 'Bennu', 'Общение с клиентами', 'Коммуникации'],
+    tags: ['Чат', 'Сообщения', 'Bennu', 'Общение с клиентами', 'Коммуникации', 'DWH', 'GreenPlum', 'Поддержка'],
     fields: [
       { name: 'id', type: 'text', description: 'ID сообщения' },
       { name: 'message_gid', type: 'numeric', description: 'GID сообщения' },
@@ -524,7 +524,7 @@ export const documents = [
     roles: [
       { name: 'PUBLIC', label: 'PUBLIC' },
     ],
-    tags: ['Чат', 'Вложения', 'Bennu', 'Общение с клиентами', 'Коммуникации', 'Неактуальна'],
+    tags: ['Чат', 'Вложения', 'Bennu', 'Общение с клиентами', 'Коммуникации', 'Неактуальна', 'GreenPlum', 'Медиа'],
     fields: [
       { name: 'id', type: 'varchar2', description: '' },
       { name: 'email_id', type: 'varchar2', description: 'Foreign key в таблицу emails' },

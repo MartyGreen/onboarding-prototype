@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDocuments } from '../data/DocumentsContext';
 
@@ -65,6 +66,67 @@ function HighlightText({ text, highlight }) {
   );
 }
 
+// Теги в строке документа — max 5 видимых, +N для скрытых, крестик для свёртывания
+const MAX_VISIBLE_TAGS = 5;
+
+function DocumentRowTags({ tags, selectedTags, onTagClick }) {
+  const [expanded, setExpanded] = useState(false);
+
+  if (!tags || tags.length === 0) return null;
+
+  // Выбранные теги — вперёд, остальные — после
+  const sortedTags = [...tags].sort((a, b) => {
+    const aSelected = selectedTags.includes(a) ? 0 : 1;
+    const bSelected = selectedTags.includes(b) ? 0 : 1;
+    return aSelected - bSelected;
+  });
+
+  const hiddenCount = sortedTags.length - MAX_VISIBLE_TAGS;
+  const visibleTags = expanded ? sortedTags : sortedTags.slice(0, MAX_VISIBLE_TAGS);
+
+  return (
+    <div className={`flex gap-1 items-center justify-start ${expanded ? 'flex-wrap' : 'flex-nowrap'}`}>
+      {visibleTags.map((tag) => {
+        const isActive = selectedTags.includes(tag);
+        return (
+          <button
+            key={tag}
+            className={`inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium leading-[14px] border cursor-pointer transition-all whitespace-nowrap ${
+              isActive
+                ? 'bg-[rgba(131,93,225,0.12)] text-[#835de1] border-[rgba(131,93,225,0.3)]'
+                : 'bg-[rgba(25,25,25,0.04)] text-[#676767] border-transparent hover:bg-[rgba(131,93,225,0.08)] hover:text-[#835de1] hover:border-[rgba(131,93,225,0.2)]'
+            }`}
+            onClick={(e) => { e.stopPropagation(); onTagClick(tag); }}
+            title={`Фильтровать по тегу «${tag}»`}
+          >
+            {tag}
+          </button>
+        );
+      })}
+      {!expanded && hiddenCount > 0 && (
+        <button
+          className="inline-flex items-center justify-center h-[22px] px-2 rounded-full text-[11px] font-semibold leading-[14px] bg-[rgba(25,25,25,0.07)] text-[#676767] border-none cursor-pointer transition-all hover:bg-[rgba(131,93,225,0.1)] hover:text-[#835de1] whitespace-nowrap"
+          onClick={(e) => { e.stopPropagation(); setExpanded(true); }}
+          title="Показать все теги"
+        >
+          +{hiddenCount}
+        </button>
+      )}
+      {expanded && hiddenCount > 0 && (
+        <button
+          className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-[rgba(25,25,25,0.07)] text-[#676767] border-none cursor-pointer transition-all hover:bg-[rgba(220,53,69,0.08)] hover:text-[#dc3545]"
+          onClick={(e) => { e.stopPropagation(); setExpanded(false); }}
+          title="Свернуть теги"
+        >
+          <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
+            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 // Иконка схемы
 function SchemaIcon() {
   return (
@@ -113,30 +175,50 @@ export default function DocumentListPage() {
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const statusDropdownRef = useRef(null);
 
-  // Фильтр по тегу (инициализация из URL ?tag=)
-  const [selectedTag, setSelectedTag] = useState(() => searchParams.get('tag') || null);
+  // Фильтр по тегам — множественный выбор (инициализация из URL ?tag=)
+  const [selectedTags, setSelectedTags] = useState(() => {
+    const tagFromUrl = searchParams.get('tag');
+    return tagFromUrl ? [tagFromUrl] : [];
+  });
   const [tagDropdownOpen, setTagDropdownOpen] = useState(false);
   const [tagSearchQuery, setTagSearchQuery] = useState('');
+  const [tagSearchFocused, setTagSearchFocused] = useState(false);
+  const [tagDropdownPos, setTagDropdownPos] = useState({ top: 0, left: 0 });
   const tagDropdownRef = useRef(null);
+  const tagTriggerRef = useRef(null);
+  const tagPortalRef = useRef(null);
 
-  // Синхронизация selectedTag с URL
+  // Синхронизация selectedTags с URL (берём первый тег из URL)
   useEffect(() => {
     const tagFromUrl = searchParams.get('tag');
-    if (tagFromUrl && tagFromUrl !== selectedTag) {
-      setSelectedTag(tagFromUrl);
+    if (tagFromUrl && !selectedTags.includes(tagFromUrl)) {
+      setSelectedTags(prev => [...prev, tagFromUrl]);
     }
   }, [searchParams]);
 
-  // При смене selectedTag обновляем URL
+  // При смене selectedTags обновляем URL
   useEffect(() => {
     const currentTag = searchParams.get('tag');
-    if (selectedTag && selectedTag !== currentTag) {
-      setSearchParams({ tag: selectedTag }, { replace: true });
-    } else if (!selectedTag && currentTag) {
+    if (selectedTags.length > 0 && selectedTags[0] !== currentTag) {
+      setSearchParams({ tag: selectedTags[0] }, { replace: true });
+    } else if (selectedTags.length === 0 && currentTag) {
       searchParams.delete('tag');
       setSearchParams(searchParams, { replace: true });
     }
-  }, [selectedTag]);
+  }, [selectedTags]);
+
+  // Обработчики тегов
+  const toggleTag = (tag) => {
+    setSelectedTags(prev =>
+      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
+    );
+  };
+  const removeTag = (tag) => {
+    setSelectedTags(prev => prev.filter(t => t !== tag));
+  };
+  const clearAllTags = () => {
+    setSelectedTags([]);
+  };
 
   // Список уникальных владельцев (кругов)
   const allOwners = useMemo(() => {
@@ -248,10 +330,13 @@ export default function DocumentListPage() {
 
   // Теги, отфильтрованные по поиску внутри дропдауна
   const filteredTags = useMemo(() => {
-    if (!tagSearchQuery.trim()) return allTags;
-    const q = tagSearchQuery.toLowerCase();
-    return allTags.filter(t => t.toLowerCase().includes(q));
-  }, [allTags, tagSearchQuery]);
+    let tags = allTags.filter(t => !selectedTags.includes(t));
+    if (tagSearchQuery.trim()) {
+      const q = tagSearchQuery.toLowerCase();
+      tags = tags.filter(t => t.toLowerCase().includes(q));
+    }
+    return tags.slice(0, 5);
+  }, [allTags, tagSearchQuery, selectedTags]);
 
   // Закрытие дропдауна БД при клике вне
   useEffect(() => {
@@ -292,10 +377,12 @@ export default function DocumentListPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [statusDropdownOpen]);
 
-  // Закрытие дропдауна Тегов при клике вне
+  // Закрытие дропдауна Тегов при клике вне (учитываем portal)
   useEffect(() => {
     function handleClickOutside(e) {
-      if (tagDropdownRef.current && !tagDropdownRef.current.contains(e.target)) {
+      const inTrigger = tagDropdownRef.current && tagDropdownRef.current.contains(e.target);
+      const inPortal = tagPortalRef.current && tagPortalRef.current.contains(e.target);
+      if (!inTrigger && !inPortal) {
         setTagDropdownOpen(false);
         setTagSearchQuery('');
       }
@@ -304,6 +391,21 @@ export default function DocumentListPage() {
       document.addEventListener('mousedown', handleClickOutside);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [tagDropdownOpen]);
+
+  // Вычисление позиции portal-дропдауна тегов (с ограничением по краю экрана)
+  useEffect(() => {
+    if (tagDropdownOpen && tagTriggerRef.current) {
+      const rect = tagTriggerRef.current.getBoundingClientRect();
+      const dropdownWidth = 447;
+      const viewportWidth = window.innerWidth;
+      // Не даём dropdown выйти за правый край окна (8px отступ)
+      const maxLeft = viewportWidth - dropdownWidth - 8;
+      setTagDropdownPos({
+        top: rect.bottom + 4,
+        left: Math.min(rect.left, maxLeft),
+      });
+    }
   }, [tagDropdownOpen]);
 
   // Генерация инициалов из имени
@@ -336,8 +438,8 @@ export default function DocumentListPage() {
     if (selectedStatus) {
       result = result.filter(d => d.status === selectedStatus);
     }
-    if (selectedTag) {
-      result = result.filter(d => d.tags && d.tags.includes(selectedTag));
+    if (selectedTags.length > 0) {
+      result = result.filter(d => d.tags && selectedTags.some(t => d.tags.includes(t)));
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -357,7 +459,7 @@ export default function DocumentListPage() {
       );
     }
     return result;
-  }, [documents, showStarredOnly, searchQuery, selectedAuthor, selectedOwner, selectedDatabase, selectedSchema, selectedStatus, selectedTag]);
+  }, [documents, showStarredOnly, searchQuery, selectedAuthor, selectedOwner, selectedDatabase, selectedSchema, selectedStatus, selectedTags]);
 
   // Построение дерева: database → schema → documents
   const treeData = useMemo(() => {
@@ -467,8 +569,8 @@ export default function DocumentListPage() {
       </div>
 
       {/* Toolbar — прибит к верху при скролле */}
-      <div className="flex items-center justify-between mt-3 sticky z-10 bg-white pb-2 -mx-8 px-8" style={{ top: -19, paddingTop: 19 }}>
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between mt-3 sticky z-20 bg-white pb-2 -mx-8 px-8" style={{ top: -19, paddingTop: 19 }}>
+        <div className="flex items-center gap-2 flex-nowrap min-w-0">
           {/* Переключатель вида: список / дерево — один в один по макету Figma */}
           <div className="relative w-[80px] h-[40px] rounded-[8px] bg-[rgba(25,25,25,0.05)] overflow-hidden shrink-0">
             {/* Кнопка «Список» (List Bulleted) */}
@@ -588,31 +690,32 @@ export default function DocumentListPage() {
             <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">База данных</span>
             <img src={`${import.meta.env.BASE_URL}assets/icon-chevron-down.svg`} alt="" className="w-3 h-3" />
           </button>
-          {/* Фильтр по тегу */}
-          <div className="relative" ref={tagDropdownRef}>
+          {/* Фильтр по тегу — portal dropdown */}
+          <div ref={tagDropdownRef}>
             <button
+              ref={tagTriggerRef}
               onClick={() => {
                 setTagDropdownOpen(!tagDropdownOpen);
                 if (!tagDropdownOpen) setTagSearchQuery('');
               }}
               className={`flex items-center gap-2 h-10 px-3 rounded-xl border-none cursor-pointer transition-colors ${
-                selectedTag
+                selectedTags.length > 0
                   ? 'bg-[#efedf8] hover:bg-[#e5e1f5]'
                   : 'bg-[rgba(25,25,25,0.05)] hover:bg-[rgba(25,25,25,0.1)]'
               }`}
             >
               <span className={`text-sm font-medium leading-[18px] tracking-[0.14px] ${
-                selectedTag ? 'text-[#835de1]' : 'text-[#191919]'
+                selectedTags.length > 0 ? 'text-[#835de1]' : 'text-[#191919]'
               }`}>
-                {selectedTag || 'Тег'}
+                {selectedTags.length > 0 ? `Тег (${selectedTags.length})` : 'Тег'}
               </span>
-              {selectedTag ? (
+              {selectedTags.length > 0 ? (
                 <svg
                   width="10" height="10" viewBox="0 0 16 16" fill="none"
                   className="shrink-0 cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setSelectedTag(null);
+                    clearAllTags();
                     setTagDropdownOpen(false);
                     setTagSearchQuery('');
                   }}
@@ -621,30 +724,56 @@ export default function DocumentListPage() {
                 </svg>
               ) : (
                 <svg width="10" height="10" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${tagDropdownOpen ? 'rotate-180' : ''}`}>
-                  <path d="M4 6l4 4 4-4" stroke={selectedTag ? '#835de1' : '#191919'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M4 6l4 4 4-4" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               )}
             </button>
-            {tagDropdownOpen && (
-              <div className="absolute top-full left-0 mt-1 w-[280px] bg-white rounded-[12px] shadow-[0px_20px_40px_rgba(0,0,0,0.1)] z-50 overflow-hidden">
-                <div className="flex flex-col items-stretch py-[5px]">
-                  {/* Поиск внутри дропдауна */}
-                  <div className="px-[10px] pb-[6px]">
-                    <div className="bg-[rgba(25,25,25,0.05)] rounded-[12px] px-[20px] overflow-hidden">
-                      <div className="flex items-center">
-                        <div className="flex-1 py-[12px]">
-                          <input
-                            type="text"
-                            value={tagSearchQuery}
-                            onChange={(e) => setTagSearchQuery(e.target.value)}
-                            placeholder="Поиск по тегу"
-                            className="w-full bg-transparent border-none outline-none text-[16px] text-[#191919] leading-[20px] tracking-[0.16px] placeholder:text-[#949494] p-0 m-0"
-                            autoFocus
-                          />
+            {tagDropdownOpen && createPortal(
+              <div
+                ref={tagPortalRef}
+                style={{ position: 'fixed', top: tagDropdownPos.top, left: tagDropdownPos.left, zIndex: 99999 }}
+              >
+                <div className="w-[447px] bg-white rounded-[12px] overflow-hidden"
+                  style={{ boxShadow: '0px 20px 40px rgba(0,0,0,0.1)' }}
+                >
+                  <div className="flex flex-col items-stretch py-[5px]">
+                    {/* Поиск + выбранные чипы */}
+                    <div className="flex flex-col gap-[10px] px-[10px] pb-[6px]">
+                      <div className={`bg-[rgba(25,25,25,0.05)] rounded-[12px] px-[20px] overflow-hidden transition-colors ${
+                        tagSearchFocused ? 'ring-2 ring-[#835de1]' : ''
+                      }`}>
+                        <div className="flex items-center">
+                          <div className="flex-1 py-[12px]">
+                            <input
+                              type="text"
+                              value={tagSearchQuery}
+                              onChange={(e) => setTagSearchQuery(e.target.value)}
+                              onFocus={() => setTagSearchFocused(true)}
+                              onBlur={() => setTagSearchFocused(false)}
+                              placeholder="Поиск по тегу"
+                              className="w-full bg-transparent border-none outline-none text-[16px] text-[#191919] leading-[20px] tracking-[0.16px] placeholder:text-[#949494] p-0 m-0"
+                              autoFocus
+                            />
+                          </div>
                         </div>
                       </div>
+                      {/* Выбранные теги — chips по Figma */}
+                      {selectedTags.length > 0 && (
+                        <div className="flex flex-wrap gap-[6px] items-center">
+                          {selectedTags.map((tag) => (
+                            <div key={tag}
+                              className="flex items-center gap-[10px] px-[10px] py-[7px] rounded-[10px] bg-[#e2ddf6] cursor-pointer hover:bg-[#d5ceed] transition-colors"
+                              onClick={() => removeTag(tag)}
+                            >
+                              <span className="text-[14px] font-medium leading-[18px] tracking-[0.14px] text-[#835de1] whitespace-nowrap text-center">{tag}</span>
+                              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" className="shrink-0">
+                                <path d="M2 2l8 8M10 2l-8 8" stroke="#835de1" strokeWidth="1.5" strokeLinecap="round" />
+                              </svg>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </div>
                   {/* Список тегов */}
                   <div className="max-h-[280px] overflow-y-auto">
                     {filteredTags.length === 0 ? (
@@ -653,24 +782,18 @@ export default function DocumentListPage() {
                       filteredTags.map((tag) => (
                         <button
                           key={tag}
-                          onClick={() => {
-                            setSelectedTag(prev => prev === tag ? null : tag);
-                            setTagDropdownOpen(false);
-                            setTagSearchQuery('');
-                          }}
-                          className={`flex items-center w-full px-[20px] py-[10px] border-none cursor-pointer transition-colors text-left ${
-                            selectedTag === tag ? 'bg-[rgba(131,93,225,0.06)]' : 'bg-transparent hover:bg-[rgba(25,25,25,0.04)]'
-                          }`}
+                          onClick={() => toggleTag(tag)}
+                          className="w-full px-[20px] py-[10px] border-none cursor-pointer transition-colors text-left bg-transparent hover:bg-[rgba(25,25,25,0.04)] text-[16px] leading-[20px] tracking-[0.16px] text-[#191919]"
                         >
-                          <span className={`text-[16px] leading-[20px] tracking-[0.16px] ${
-                            selectedTag === tag ? 'text-[#835de1] font-medium' : 'text-[#191919]'
-                          }`}>{tag}</span>
+                          {tag}
                         </button>
                       ))
                     )}
                   </div>
                 </div>
               </div>
+              </div>,
+              document.body
             )}
           </div>
         </div>
@@ -687,15 +810,15 @@ export default function DocumentListPage() {
       </div>
 
       {/* Table */}
-      <div className="mt-2">
+      <div className="mt-2 overflow-x-auto relative z-0">
         {/* Table Header */}
-        <div className="flex items-center px-5 py-3 border-b border-[rgba(25,25,25,0.1)]">
-          <div className="w-[400px] pl-3">
+        <div className="flex items-center px-5 py-3 border-b border-[rgba(25,25,25,0.1)] min-w-fit">
+          <div className="w-[400px] shrink-0 pl-3">
             <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Название</span>
           </div>
           {viewMode === 'list' && (
-          <div className="flex-1 flex items-center gap-0.5 pl-2.5">
-            <div className="flex-1 px-2.5 relative" ref={authorDropdownRef}>
+          <div className="flex items-center gap-0.5 pl-2.5">
+            <div className="w-[160px] shrink-0 px-2.5 relative" ref={authorDropdownRef}>
               <button
                 onClick={() => {
                   setAuthorDropdownOpen(!authorDropdownOpen);
@@ -710,7 +833,7 @@ export default function DocumentListPage() {
                 <span className={`text-sm leading-[18px] tracking-[0.14px] ${
                   selectedAuthor ? 'text-[#835de1] font-medium' : 'text-[#676767]'
                 }`}>
-                  {selectedAuthor || 'Последний раз изменил'}
+                  {selectedAuthor || 'Автор'}
                 </span>
                 {selectedAuthor ? (
                   <svg
@@ -788,7 +911,7 @@ export default function DocumentListPage() {
                 </div>
               )}
             </div>
-            <div className="flex-1 px-2.5 relative" ref={databaseDropdownRef}>
+            <div className="w-[160px] shrink-0 px-2.5 relative" ref={databaseDropdownRef}>
               <button
                 onClick={() => setDatabaseDropdownOpen(!databaseDropdownOpen)}
                 className={`flex items-center gap-1.5 border-none cursor-pointer transition-colors rounded-lg px-2 py-1 -ml-2 ${
@@ -836,7 +959,7 @@ export default function DocumentListPage() {
                 </div>
               )}
             </div>
-            <div className="flex-1 px-2.5 relative" ref={schemaDropdownRef}>
+            <div className="w-[160px] shrink-0 px-2.5 relative" ref={schemaDropdownRef}>
               <button
                 onClick={() => setSchemaDropdownOpen(!schemaDropdownOpen)}
                 className={`flex items-center gap-1.5 border-none cursor-pointer transition-colors rounded-lg px-2 py-1 -ml-2 ${
@@ -884,7 +1007,7 @@ export default function DocumentListPage() {
                 </div>
               )}
             </div>
-            <div className="flex-1 px-2.5 relative" ref={statusDropdownRef}>
+            <div className="w-[160px] shrink-0 px-2.5 relative" ref={statusDropdownRef}>
               <button
                 onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
                 className={`flex items-center gap-1.5 border-none cursor-pointer transition-colors rounded-lg px-2 py-1 -ml-2 ${
@@ -935,7 +1058,7 @@ export default function DocumentListPage() {
                 </div>
               )}
             </div>
-            <div className="w-[75px] flex items-center">
+            <div className="w-[75px] shrink-0 flex items-center">
               <button
                 onClick={() => setShowStarredOnly(!showStarredOnly)}
                 className={`flex items-center gap-3 w-[75px] h-10 px-[10px] rounded-xl border-none cursor-pointer transition-colors ${
@@ -965,6 +1088,9 @@ export default function DocumentListPage() {
                 )}
               </button>
             </div>
+            <div className="w-[280px] shrink-0 px-2.5">
+              <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Теги</span>
+            </div>
           </div>
           )}
         </div>
@@ -976,10 +1102,10 @@ export default function DocumentListPage() {
             filteredDocuments.map((doc) => (
               <div
                 key={doc.id}
-                className="group flex items-center px-5 py-1 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors"
+                className="group flex items-center px-5 py-1 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors min-w-fit"
                 onClick={() => navigate(`/document/${doc.id}`)}
               >
-              <div className="w-[400px] flex items-center gap-3 py-3">
+              <div className="w-[400px] shrink-0 flex items-center gap-3 py-3">
                 <div className="w-10 h-10 shrink-0 relative">
                   <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" className="absolute inset-0">
                     <path d="M20 0C33.6364 0 40 6.36364 40 20C40 33.6364 33.6364 40 20 40C6.36364 40 0 33.6364 0 20C0 6.36364 6.36364 0 20 0Z" fill={statusAvatars[doc.status]?.bgColor || '#949494'}/>
@@ -1001,23 +1127,23 @@ export default function DocumentListPage() {
                   </span>
                 </div>
               </div>
-              <div className="flex-1 flex items-center gap-0.5 pl-2.5">
-                <div className="flex-1 px-2.5">
-                  <span className="ts-500-m" style={{ color: 'var(--primitive-secondary)' }}>
+              <div className="flex items-center gap-0.5 pl-2.5">
+                <div className="w-[160px] shrink-0 px-2.5">
+                  <span className="ts-500-m truncate block" style={{ color: 'var(--primitive-secondary)' }}>
                     {doc.author}
                   </span>
                 </div>
-                <div className="flex-1 px-2.5">
-                  <span className="ts-500-m" style={{ color: 'var(--primitive-secondary)' }}>
+                <div className="w-[160px] shrink-0 px-2.5">
+                  <span className="ts-500-m truncate block" style={{ color: 'var(--primitive-secondary)' }}>
                     {doc.database}
                   </span>
                 </div>
-                <div className="flex-1 px-2.5">
-                  <span className="ts-500-m" style={{ color: 'var(--primitive-secondary)' }}>
+                <div className="w-[160px] shrink-0 px-2.5">
+                  <span className="ts-500-m truncate block" style={{ color: 'var(--primitive-secondary)' }}>
                     {doc.schema}
                   </span>
                 </div>
-                <div className="flex-1 px-2.5">
+                <div className="w-[160px] shrink-0 px-2.5">
                   <span
                     className="inline-flex items-center justify-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] tracking-[0.14px] border whitespace-nowrap"
                     style={{ color: statusConfig[doc.status]?.color, borderColor: statusConfig[doc.status]?.color }}
@@ -1025,7 +1151,8 @@ export default function DocumentListPage() {
                     {doc.status}
                   </span>
                 </div>
-                <div className="w-[75px] flex items-center justify-start pl-[10px]">
+                {/* Избранное */}
+                <div className="w-[75px] shrink-0 flex items-center justify-start pl-[10px]">
                   <button
                     className={`border-none bg-transparent cursor-pointer p-1 rounded transition-opacity ${
                       doc.starred ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
@@ -1046,6 +1173,10 @@ export default function DocumentListPage() {
                       </svg>
                     )}
                   </button>
+                </div>
+                {/* Теги */}
+                <div className="w-[280px] shrink-0 px-2.5 flex items-start justify-start py-0.5" onClick={(e) => e.stopPropagation()}>
+                  <DocumentRowTags tags={doc.tags || []} selectedTags={selectedTags} onTagClick={toggleTag} />
                 </div>
               </div>
             </div>

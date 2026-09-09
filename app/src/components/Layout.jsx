@@ -6,8 +6,7 @@ import ReleaseModal from './ReleaseModal';
 import TaskModal from './TaskModal';
 import WelcomeModal from './WelcomeModal';
 import RegistrationPage from '../pages/RegistrationPage';
-
-const FIREBASE_DB_URL = 'https://datagatetest-4f190-default-rtdb.firebaseio.com';
+import { FIREBASE_DB_URL } from '../data/firebase';
 
 /*
   Research flow (triggered from sidebar "Новое исследование"):
@@ -20,7 +19,6 @@ export default function Layout({ currentUser, onRegistrationComplete }) {
   const [releaseOpen, setReleaseOpen] = useState(false);
   const [researchStep, setResearchStep] = useState(null); // null | 'welcome' | 'registration'
   const [hasActiveStudy, setHasActiveStudy] = useState(false);
-  const [activeStudyChecked, setActiveStudyChecked] = useState(false);
 
   // Check whether any study is active in Firebase; returns boolean
   const checkActiveStudy = useCallback(async () => {
@@ -30,12 +28,10 @@ export default function Layout({ currentUser, onRegistrationComplete }) {
       if (data) {
         const active = Object.values(data).some((s) => s.active);
         setHasActiveStudy(active);
-        setActiveStudyChecked(true);
         return active;
       }
     } catch { /* ignore */ }
     setHasActiveStudy(false);
-    setActiveStudyChecked(true);
     return false;
   }, []);
 

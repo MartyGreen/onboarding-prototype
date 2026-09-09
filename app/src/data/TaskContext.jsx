@@ -1,30 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-
-const FIREBASE_DB_URL = 'https://datagatetest-4f190-default-rtdb.firebaseio.com';
-
-async function fbFetch(path) {
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
-    const data = await res.json();
-    if (!data) return [];
-    return Object.entries(data).map(([key, val]) => ({ ...val, _key: key }));
-  } catch (err) {
-    console.warn('Firebase fetch failed:', err);
-    return [];
-  }
-}
-
-async function fbUpdate(path, data) {
-  try {
-    await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-  } catch (err) {
-    console.warn('Firebase update failed:', err);
-  }
-}
+import { fbFetch, fbUpdate } from './firebase';
 
 const TaskContext = createContext(null);
 

@@ -1,36 +1,7 @@
 import React, { useState } from 'react';
 import LogoSvg from '../components/LogoSvg';
 import RegistrationDropdown from '../components/RegistrationDropdown';
-
-/* ===== Firebase Realtime Database (REST API) ===== */
-const FIREBASE_DB_URL = 'https://datagatetest-4f190-default-rtdb.firebaseio.com';
-
-async function fbFetch(path) {
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
-    const data = await res.json();
-    if (!data) return [];
-    return Object.entries(data).map(([key, val]) => ({ ...val, _key: key }));
-  } catch (err) {
-    console.warn('Firebase fetch failed:', err);
-    return [];
-  }
-}
-
-async function firebasePush(path, data) {
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    const result = await res.json();
-    return result?.name;
-  } catch (err) {
-    console.warn('Firebase push failed:', err);
-    return null;
-  }
-}
+import { fbFetch, fbPush } from '../data/firebase';
 
 const GRADE_OPTIONS = ['Junior', 'Middle', 'Senior', 'Lead', 'Principal', 'Head'];
 
@@ -84,7 +55,7 @@ export default function RegistrationPage({ onComplete }) {
       ? `onboarding_participants/${studyKey}`
       : 'onboarding_participants_global';
 
-    const fbKey = await firebasePush(fbPath, participant);
+    const fbKey = await fbPush(fbPath, participant);
     if (fbKey) {
       participant._firebaseKey = fbKey;
     }
