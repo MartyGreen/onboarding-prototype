@@ -172,6 +172,9 @@ export default function DocumentPage() {
   const [openMissingMenuIndex, setOpenMissingMenuIndex] = useState(null); // для missing fields
   const [editFieldIndex, setEditFieldIndex] = useState(null); // индекс поля для редактирования
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'dependencies'
+  const [addTagModalOpen, setAddTagModalOpen] = useState(false);
+  const [tagSearch, setTagSearch] = useState('');
+  const tagModalInputRef = useRef(null);
 
   // Подсветка полей из SmartSearch — одноразовый скролл
   const location = useLocation();
@@ -202,6 +205,55 @@ export default function DocumentPage() {
   const [newTopicMessage, setNewTopicMessage] = useState('');
   const [replyText, setReplyText] = useState('');
   const [sentToChannel, setSentToChannel] = useState({});
+
+  // === Add Tag Modal logic ===
+  const popularTagsByOwner = {
+    'Data Engineering': ['ETL', 'DWH', 'Pipeline', 'Airflow', 'Data Quality', 'Spark'],
+    'Data Analytics': ['BI', 'Дашборд', 'Метрики', 'A/B тест', 'Когорты', 'Отчётность'],
+    'Data Science': ['ML', 'Модель', 'Фичи', 'Прогноз', 'NLP', 'Рекомендации'],
+    'Platform': ['Инфраструктура', 'Kubernetes', 'CI/CD', 'Мониторинг', 'SLA'],
+    'Backend': ['API', 'Микросервис', 'БД', 'Кэш', 'Очереди', 'REST'],
+    'Frontend': ['UI', 'Компонент', 'Дизайн-система', 'SPA', 'Роутинг'],
+    'DevOps': ['Deploy', 'Docker', 'Terraform', 'Логи', 'Алерты'],
+    'Security': ['Безопасность', 'Аутентификация', 'Шифрование', 'Аудит'],
+    'Product': ['Продукт', 'Фича', 'Roadmap', 'OKR', 'Гипотеза'],
+    'QA': ['Тестирование', 'Автотест', 'Регресс', 'Баг', 'Покрытие'],
+  };
+  const defaultPopularTags = ['ORACLE', 'DOCUMENT', 'ЭДО', 'Документооборот', 'ЭПД', 'DWH', 'ETL', 'Метрики'];
+  const docOwner = doc.circles?.replace(' (Якорный Круг)', '').replace('Круг ', '') || '';
+  const ownerTags = docOwner ? (popularTagsByOwner[docOwner] || defaultPopularTags) : defaultPopularTags;
+  const allTagsPool = [...new Set([...defaultPopularTags, ...Object.values(popularTagsByOwner).flat()])];
+  const docTags = doc.tags || [];
+
+  const filteredModalTags = tagSearch.trim()
+    ? allTagsPool.filter(t => t.toLowerCase().includes(tagSearch.toLowerCase()) && !docTags.includes(t))
+    : ownerTags.filter(t => !docTags.includes(t));
+  const showTagCreateOption = tagSearch.trim()
+    && !allTagsPool.some(t => t.toLowerCase() === tagSearch.trim().toLowerCase())
+    && !docTags.includes(tagSearch.trim());
+
+  const handleAddTag = (tag) => {
+    const trimmed = tag.trim();
+    if (trimmed && !docTags.includes(trimmed)) {
+      updateDocument(doc.id, { tags: [...docTags, trimmed] });
+    }
+    setTagSearch('');
+    setAddTagModalOpen(false);
+  };
+
+  React.useEffect(() => {
+    if (addTagModalOpen) {
+      setTagSearch('');
+      setTimeout(() => tagModalInputRef.current?.focus(), 100);
+    }
+  }, [addTagModalOpen]);
+
+  React.useEffect(() => {
+    if (!addTagModalOpen) return;
+    const handleEsc = (e) => { if (e.key === 'Escape') setAddTagModalOpen(false); };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [addTagModalOpen]);
 
   // Field links popup
   const [linksPopupField, setLinksPopupField] = useState(null); // fieldName or null
@@ -440,7 +492,7 @@ export default function DocumentPage() {
             {doc.fields.length > 0 && (
               <>
             {/* Search */}
-            <div className="mb-4">
+            <div className="mb-4 w-[330px]">
               <div className="search-field flex items-center bg-[rgba(25,25,25,0.05)] rounded-lg h-10 px-3">
                 <img src={`${import.meta.env.BASE_URL}assets/icon-search-20.svg`} alt="" className="w-5 h-5 mr-2 shrink-0" />
                 <input
@@ -707,7 +759,7 @@ export default function DocumentPage() {
             )}
 
             {/* Add Field */}
-            <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 mt-4">
+            <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 mt-4 w-[330px]">
               <div>
                 <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsAddFieldOpen(true)}>
                   <img src={`${import.meta.env.BASE_URL}assets/icon-plus-circle.svg`} alt="" className="w-6 h-6" />
@@ -1143,16 +1195,27 @@ export default function DocumentPage() {
           {/* Tags */}
           <div className="flex flex-col gap-2">
             <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Теги</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 items-center">
               {doc.tags.map((tag, i) => (
-                <span
+                <button
                   key={i}
                   onClick={() => navigate(`/?tag=${encodeURIComponent(tag)}`)}
-                  className="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-[#aeaeae] text-sm font-medium text-white leading-[18px] tracking-[0.14px] cursor-pointer hover:bg-[#835de1] transition-colors"
+                  className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium leading-[14px] border bg-[rgba(25,25,25,0.04)] text-[#676767] border-transparent cursor-pointer transition-all whitespace-nowrap hover:bg-[rgba(131,93,225,0.08)] hover:text-[#835de1] hover:border-[rgba(131,93,225,0.2)]"
+                  title={`Фильтровать по тегу «${tag}»`}
                 >
                   {tag}
-                </span>
+                </button>
               ))}
+              {/* Кнопка добавления тега (в стиле кнопки развёртывания +N) */}
+              <button
+                onClick={() => setAddTagModalOpen(true)}
+                className="inline-flex items-center justify-center h-[22px] px-2 rounded-full text-[11px] font-semibold leading-[14px] bg-transparent text-[#835de1] border border-[#835de1] cursor-pointer transition-all hover:bg-[rgba(131,93,225,0.1)] hover:text-[#7249d1] hover:border-[#7249d1] whitespace-nowrap"
+                title="Добавить тег"
+              >
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
@@ -1175,6 +1238,121 @@ export default function DocumentPage() {
 
       {/* Smart Search Modal */}
       <SmartSearch isOpen={smartSearchOpen} onClose={() => setSmartSearchOpen(false)} />
+
+      {/* Add Tag Modal */}
+      {addTagModalOpen && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.45)' }}
+          onClick={(e) => { if (e.target === e.currentTarget) setAddTagModalOpen(false); }}
+        >
+          <div
+            className="flex flex-col overflow-hidden"
+            style={{
+              background: 'var(--popup-primary, #fff)',
+              borderRadius: 'var(--rounding-5x, 20px)',
+              boxShadow: '0px 4px 16px rgba(0,0,0,0.12)',
+              width: '100%',
+              maxWidth: 400,
+              animation: 'dropdownFadeIn 0.2s ease',
+            }}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between" style={{ padding: '20px 24px 12px' }}>
+              <h3 className="m-0" style={{ fontSize: 18, fontWeight: 600, color: 'var(--primitive-primary, #191919)' }}>
+                Добавить тег
+              </h3>
+              <button
+                onClick={() => setAddTagModalOpen(false)}
+                className="inline-flex items-center justify-center border-none cursor-pointer"
+                style={{ width: 28, height: 28, background: 'rgba(25,25,25,0.05)', borderRadius: 'var(--rounding-2x, 8px)' }}
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 4l8 8M12 4l-8 8" stroke="#676767" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </button>
+            </div>
+            {/* Body */}
+            <div className="flex flex-col" style={{ padding: '0 24px 20px', gap: 12 }}>
+              <input
+                ref={tagModalInputRef}
+                value={tagSearch}
+                onChange={(e) => setTagSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && tagSearch.trim()) {
+                    e.preventDefault();
+                    handleAddTag(tagSearch);
+                  }
+                }}
+                placeholder="Поиск или создание тега..."
+                className="w-full outline-none"
+                style={{
+                  padding: '12px 16px',
+                  border: '1px solid rgba(25,25,25,0.08)',
+                  borderRadius: 'var(--rounding-3x, 12px)',
+                  fontFamily: 'inherit',
+                  fontSize: 15,
+                  color: 'var(--primitive-primary, #191919)',
+                  transition: 'border-color 0.15s',
+                }}
+                onFocus={(e) => { e.target.style.borderColor = '#835de1'; }}
+                onBlur={(e) => { e.target.style.borderColor = 'rgba(25,25,25,0.08)'; }}
+              />
+              <div
+                className="flex flex-col overflow-y-auto"
+                style={{
+                  maxHeight: 240,
+                  border: (filteredModalTags.length > 0 || showTagCreateOption) ? '1px solid rgba(25,25,25,0.08)' : 'none',
+                  borderRadius: 'var(--rounding-3x, 12px)',
+                }}
+              >
+                {filteredModalTags.map(tag => (
+                  <button
+                    key={tag}
+                    onClick={() => handleAddTag(tag)}
+                    className="flex items-center w-full border-none bg-transparent cursor-pointer text-left hover:bg-[rgba(25,25,25,0.04)] transition-colors"
+                    style={{
+                      padding: '10px 16px',
+                      fontFamily: 'inherit',
+                      fontSize: 15,
+                      fontWeight: 500,
+                      color: 'var(--primitive-primary, #191919)',
+                      borderTop: 'none',
+                    }}
+                  >
+                    {tag}
+                  </button>
+                ))}
+                {showTagCreateOption && (
+                  <button
+                    onClick={() => handleAddTag(tagSearch)}
+                    className="flex items-center w-full border-none bg-transparent cursor-pointer text-left hover:bg-[rgba(131,93,225,0.04)] transition-colors"
+                    style={{
+                      gap: 8,
+                      padding: '10px 16px',
+                      fontFamily: 'inherit',
+                      fontSize: 15,
+                      fontWeight: 500,
+                      color: 'var(--primitive-brand, #835de1)',
+                      borderTop: '1px solid rgba(25,25,25,0.08)',
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                    </svg>
+                    <span>Создать «{tagSearch.trim()}»</span>
+                  </button>
+                )}
+                {filteredModalTags.length === 0 && !showTagCreateOption && (
+                  <div className="text-center" style={{ padding: 16, fontSize: 14, color: '#949494' }}>
+                    Все теги уже добавлены
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* SQL Overlay backdrop */}
       {collection.length > 0 && (
