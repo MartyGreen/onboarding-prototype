@@ -319,6 +319,24 @@ const loadFrequencyOptions = [
   { value: 'По расписанию', description: 'Запуск расчёта с определенной частотой и в рамках указанного интервала (≥ 1 раз в день)' },
 ];
 
+const cardCls = 'bg-white rounded-[20px] px-5 pt-[6px] pb-5';
+const cardShadow = { boxShadow: '0px 4px 8px rgba(0,0,0,0.05)' };
+
+function SectionHeader({ title, subtitle, rightText, onRightClick, rightAccessory }) {
+  return (
+    <div className="flex items-center gap-4 w-full">
+      <div className="flex-1 flex items-start min-w-0 py-3 gap-4">
+        <div className="flex-1 flex flex-col gap-0.5 items-start justify-center min-w-0">
+          <span className="text-lg font-medium text-[#191919] leading-[22px] w-full">{title}</span>
+          {subtitle && <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] w-full">{subtitle}</span>}
+        </div>
+      </div>
+      {rightText && <div className="flex items-center h-[22px] shrink-0"><button onClick={onRightClick} className="border-none bg-transparent cursor-pointer p-0 text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] whitespace-nowrap">{rightText}</button></div>}
+      {rightAccessory && <div className="flex items-center h-[22px] shrink-0">{rightAccessory}</div>}
+    </div>
+  );
+}
+
 // Компонент Dropdown
 function Dropdown({ label, placeholder, options, value, onChange, disabled }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -339,25 +357,27 @@ function Dropdown({ label, placeholder, options, value, onChange, disabled }) {
       <button
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className={`dropdown-trigger flex items-center rounded-xl px-5 py-3 border-none text-left w-full transition-all ${
+        className={`flex items-center rounded-xl px-5 w-full text-left border-none transition-all ${
           disabled
-            ? 'bg-[rgba(25,25,25,0.03)] cursor-not-allowed opacity-50'
+            ? 'bg-[rgba(25,25,25,0.05)] cursor-not-allowed opacity-50'
             : isOpen
               ? 'bg-[rgba(25,25,25,0.05)] ring-2 ring-[#835de1] cursor-pointer'
               : 'bg-[rgba(25,25,25,0.05)] cursor-pointer hover:bg-[rgba(25,25,25,0.08)]'
         }`}
       >
-        <div className="flex-1 flex flex-col gap-1">
-          <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{label}</span>
+        <div className="flex-1 flex flex-col gap-2 py-3">
+          <div className="flex items-center h-5"><span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{label}</span></div>
           <span className={`text-base leading-5 tracking-[0.16px] ${value ? 'text-[#191919]' : 'text-[#949494]'}`}>
             {value || placeholder}
           </span>
         </div>
-        <img
-          src={`${import.meta.env.BASE_URL}assets/icon-chevron-down.svg`}
-          alt=""
-          className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-        />
+        <div className="flex items-center justify-center pl-4 self-stretch shrink-0">
+          <img
+            src={`${import.meta.env.BASE_URL}assets/icon-chevron-down.svg`}
+            alt=""
+            className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          />
+        </div>
       </button>
 
       {isOpen && options.length > 0 && (
@@ -403,23 +423,25 @@ function FrequencyDropdown({ value, onChange, options }) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`dropdown-trigger flex items-center rounded-xl px-5 py-3 border-none text-left w-full transition-all ${
+        className={`flex items-center rounded-xl px-5 w-full text-left border-none transition-all ${
           isOpen
             ? 'bg-[rgba(25,25,25,0.05)] ring-2 ring-[#835de1] cursor-pointer'
             : 'bg-[rgba(25,25,25,0.05)] cursor-pointer hover:bg-[rgba(25,25,25,0.08)]'
         }`}
       >
-        <div className="flex-1 flex flex-col gap-1">
-          <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Частота загрузки</span>
+        <div className="flex-1 flex flex-col gap-2 py-3">
+          <div className="flex items-center h-5"><span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Частота загрузки</span></div>
           <span className={`text-base leading-5 tracking-[0.16px] ${value ? 'text-[#191919]' : 'text-[#949494]'}`}>
             {value || 'Выберите частоту'}
           </span>
         </div>
-        <img
-          src={`${import.meta.env.BASE_URL}assets/icon-chevron-down.svg`}
-          alt=""
-          className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-        />
+        <div className="flex items-center justify-center pl-4 self-stretch shrink-0">
+          <img
+            src={`${import.meta.env.BASE_URL}assets/icon-chevron-down.svg`}
+            alt=""
+            className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          />
+        </div>
       </button>
 
       {isOpen && (
@@ -740,617 +762,235 @@ export default function NewDocumentPage() {
 
   return (
     <div className="flex-1 flex overflow-hidden h-full min-h-0">
-      {/* Main scrollable area */}
       <div className="flex-1 flex flex-col px-8 overflow-y-auto min-h-0 hide-scrollbar" style={{ paddingTop: 27 }}>
-        <div className="flex flex-col gap-6 items-center w-full">
+        <div className="flex flex-col items-center w-full" style={{ gap: 14 }}>
           {/* Title */}
-          <div className="w-[720px]">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate(-1)}
-                className="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-[rgba(25,25,25,0.05)] transition-colors border-none bg-transparent cursor-pointer"
-              >
-                <img src={`${import.meta.env.BASE_URL}assets/icon-arrow-left.svg`} alt="Back" className="w-6 h-6" />
-              </button>
-              <h1 className="text-[30px] font-semibold text-[#191919] leading-9 tracking-[-0.3px] m-0 flex-1">
-                {isEditMode ? 'Редактирование документа' : 'Новый документ'}
-              </h1>
+          <div className="w-[720px] flex items-center gap-4 py-3">
+            <button onClick={() => navigate(-1)} className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] hover:bg-[rgba(25,25,25,0.1)] transition-colors border-none cursor-pointer shrink-0">
+              <img src={`${import.meta.env.BASE_URL}assets/icon-arrow-left.svg`} alt="Back" className="w-5 h-5" />
+            </button>
+            <h1 className="text-[30px] font-semibold text-[#191919] leading-9 tracking-[-0.3px] m-0 flex-1">{isEditMode ? 'Редактирование документа' : 'Новый документ'}</h1>
+          </div>
+          {/* Card 1 */}
+          <div className={`w-[720px] ${cardCls}`} style={cardShadow}>
+            <div className="flex flex-col gap-[6px]">
+              <SectionHeader title="Что грузим?" />
+              <div className="flex flex-col gap-3">
+                <Dropdown label="Круги-владельцы" placeholder="Выберите учетку" options={ownerOptions} value={owner} onChange={setOwner} />
+                <Dropdown label="Приёмник" placeholder="Выберите базу данных" options={databaseOptions} value={database} onChange={handleDatabaseChange} />
+              </div>
+            </div>
+          </div>
+          {/* Card 2 */}
+          <div className={`w-[720px] ${cardCls}`} style={cardShadow}>
+            <div className="flex flex-col gap-[6px]">
+              <SectionHeader title="Хранилище" subtitle="Для активного документа выбор хранилища обязателен" rightAccessory={
+                <button onClick={() => setStorageEnabled(!storageEnabled)} className="relative w-14 h-8 rounded-2xl border-none cursor-pointer transition-colors p-0 shrink-0" style={{ backgroundColor: storageEnabled ? '#835de1' : 'rgba(25,25,25,0.1)' }}>
+                  <div className="absolute top-1 w-6 h-6 rounded-full bg-white shadow-sm transition-all" style={{ left: storageEnabled ? '26px' : '4px' }} />
+                </button>
+              } />
+              {storageEnabled && (<>
+                <div className="flex items-center gap-2 pb-[10px]">
+                  <button onClick={() => setStorageType('DWH')} className={`flex items-center h-10 px-4 rounded-xl cursor-pointer transition-colors text-base font-medium leading-5 tracking-[0.16px] ${storageType === 'DWH' ? 'bg-transparent border-[1.6px] border-[#191919]' : 'bg-[rgba(25,25,25,0.05)] border-[1.6px] border-transparent hover:bg-[rgba(25,25,25,0.1)]'} text-[#191919]`}>DWH</button>
+                  <button onClick={() => setStorageType('external')} className={`flex items-center h-10 px-4 rounded-xl cursor-pointer transition-colors text-base font-medium leading-5 tracking-[0.16px] ${storageType === 'external' ? 'bg-transparent border-[1.6px] border-[#191919]' : 'bg-[rgba(25,25,25,0.05)] border-[1.6px] border-transparent hover:bg-[rgba(25,25,25,0.1)]'} text-[#191919]`}>Внешний источник</button>
+                </div>
+                {storageType === 'DWH' ? (
+                  <div className="flex flex-col gap-3">
+                    <Dropdown label="База данных" placeholder="Выберите базу данных" options={databaseOptions} value={database} onChange={handleDatabaseChange} />
+                    <Dropdown label="Схема" placeholder="Выберите схему" options={database ? (schemaOptions[database] || []) : []} value={schema} onChange={handleSchemaChange} disabled={!database} />
+                    <Dropdown label="Таблица" placeholder="Выберите таблицу" options={schema ? (tableOptions[schema] || []) : []} value={table} onChange={handleTableChange} disabled={!schema} />
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    <Dropdown label="Источник" placeholder="Выберите источник" options={extSourceOptions} value={extSource} onChange={handleExtSourceChange} />
+                    <Dropdown label="База данных" placeholder="Выберите базу данных" options={extSource ? (extDatabaseOptions[extSource] || []) : []} value={extDatabase} onChange={handleExtDatabaseChange} disabled={!extSource} />
+                    <Dropdown label="Схема" placeholder="Выберите схему" options={extDatabase ? (extSchemaOptions[extDatabase] || []) : []} value={extSchema} onChange={handleExtSchemaChange} disabled={!extDatabase} />
+                    <Dropdown label="Таблица" placeholder="Выберите таблицу" options={extSchema ? (extTableOptions[extSchema] || []) : []} value={extTable} onChange={setExtTable} disabled={!extSchema} />
+                    <FrequencyDropdown value={loadFrequency} onChange={setLoadFrequency} options={loadFrequencyOptions} />
+                  </div>
+                )}
+              </>)}
+            </div>
+          </div>
+          {/* Card 3: Описание таблицы */}
+          <div className={`w-[720px] ${cardCls}`} style={cardShadow}>
+            <div className="flex flex-col gap-[6px]">
+              <SectionHeader title="Описание таблицы" rightText={isGenerating ? 'Генерация...' : 'Сгенерировать LLM'} onRightClick={generateAIDescription} />
+              <div className="flex flex-col" style={{ gap: 14 }}>
+                <div className="bg-[rgba(25,25,25,0.05)] rounded-xl flex flex-col overflow-hidden">
+                  <div className="flex flex-col px-5 pt-3 min-h-[108px]">
+                    <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Введите описание" className="w-full bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 resize-none min-h-[80px] placeholder:text-[#949494]" />
+                    {llmDescSuggestion && (
+                      <div className="llm-suggestion">
+                        <button className="llm-dismiss-btn" onClick={() => setLlmDescSuggestion(null)} title="Закрыть"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="#949494" strokeWidth="2" strokeLinecap="round"/></svg></button>
+                        <p className="llm-suggestion-text"><span className="llm-suggestion-prefix">LLM:</span> {llmDescSuggestion}</p>
+                        <button className="llm-accept-btn" onClick={acceptDescSuggestion}>Принять</button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between px-5 py-2 relative">
+                    <div className="absolute top-0 left-0 right-0" style={{ height: '0.5px', backgroundColor: 'rgba(25,25,25,0.2)' }} />
+                    <div className="flex items-center gap-2">
+                      <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)]"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 4h10M10 4v12M7 16h6" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+                      <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)]"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M6 4h5.5a3 3 0 010 6H6V4zM6 10h6.5a3 3 0 010 6H6v-6z" stroke="#191919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+                      <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)]"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+                      <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)]"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M8.5 11.5a4 4 0 005.66 0l2-2a4 4 0 00-5.66-5.66l-1 1M11.5 8.5a4 4 0 00-5.66 0l-2 2a4 4 0 005.66 5.66l1-1" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+                    </div>
+                    <span className="text-xs text-[rgba(25,25,25,0.45)] leading-[15px] tracking-[0.12px] text-right" style={{ width: 79 }}>{description.length} / 5 000</span>
+                  </div>
+                </div>
+                <Dropdown label="Эксперты по документу" placeholder="Выберите эксперта" options={[]} value="" onChange={() => {}} />
+              </div>
             </div>
           </div>
 
-        {/* Content */}
-        <div className="w-[720px] flex flex-col gap-8 pb-8">
-          {/* Fields Section */}
-          <div className="flex flex-col gap-4 px-5">
-            {/* Owner Dropdown */}
-            <Dropdown
-              label="Круги-владельцы"
-              placeholder="Выберите круг"
-              options={ownerOptions}
-              value={owner}
-              onChange={setOwner}
-            />
-
-            {/* Storage Section */}
-            <div className="flex flex-col gap-3">
-              {/* Storage Toggle */}
-              <div className="flex items-center gap-4 py-3">
-                <div className="flex-1 flex flex-col gap-0.5">
-                  <span className="text-lg font-medium text-[#191919] leading-[22px]">Хранилище</span>
-                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Для активного документа выбор хранилища обязателен</span>
-                </div>
-                {/* Switch */}
-                <button
-                  onClick={() => setStorageEnabled(!storageEnabled)}
-                  className="relative w-14 h-8 rounded-2xl border-none cursor-pointer transition-colors p-0"
-                  style={{ backgroundColor: storageEnabled ? '#835de1' : 'rgba(25,25,25,0.1)' }}
-                >
-                  <div
-                    className="absolute top-1 w-6 h-6 rounded-full bg-white shadow-sm transition-all"
-                    style={{ left: storageEnabled ? '26px' : '4px' }}
-                  />
-                </button>
-              </div>
-
-              {storageEnabled && (
-                <>
-                  {/* Storage Type Chips */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setStorageType('DWH')}
-                      className={`flex items-center h-10 px-3 rounded-xl border-none cursor-pointer transition-colors text-sm font-medium leading-[18px] tracking-[0.14px] ${
-                        storageType === 'DWH'
-                          ? 'bg-[#835de1] text-white'
-                          : 'bg-[rgba(25,25,25,0.05)] text-[#191919] hover:bg-[rgba(25,25,25,0.1)]'
-                      }`}
-                    >
-                      DWH
-                    </button>
-                    <button
-                      onClick={() => setStorageType('external')}
-                      className={`flex items-center h-10 px-3 rounded-xl border-none cursor-pointer transition-colors text-sm font-medium leading-[18px] tracking-[0.14px] ${
-                        storageType === 'external'
-                          ? 'bg-[#835de1] text-white'
-                          : 'bg-[rgba(25,25,25,0.05)] text-[#191919] hover:bg-[rgba(25,25,25,0.1)]'
-                      }`}
-                    >
-                      Внешний источник
-                    </button>
-                  </div>
-
-                  {/* Conditional Dropdowns: DWH vs External */}
-                  {storageType === 'DWH' ? (
-                    <div className="flex flex-col gap-3">
-                      <Dropdown
-                        label="База данных"
-                        placeholder="Выберите базу данных"
-                        options={databaseOptions}
-                        value={database}
-                        onChange={handleDatabaseChange}
-                      />
-
-                      <Dropdown
-                        label="Схема"
-                        placeholder="Выберите схему"
-                        options={database ? (schemaOptions[database] || []) : []}
-                        value={schema}
-                        onChange={handleSchemaChange}
-                        disabled={!database}
-                      />
-
-                      <Dropdown
-                        label="Таблица"
-                        placeholder="Выберите таблицу"
-                        options={schema ? (tableOptions[schema] || []) : []}
-                        value={table}
-                        onChange={handleTableChange}
-                        disabled={!schema}
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-3">
-                      <Dropdown
-                        label="Источник"
-                        placeholder="Выберите источник"
-                        options={extSourceOptions}
-                        value={extSource}
-                        onChange={handleExtSourceChange}
-                      />
-
-                      <Dropdown
-                        label="База данных"
-                        placeholder="Выберите базу данных"
-                        options={extSource ? (extDatabaseOptions[extSource] || []) : []}
-                        value={extDatabase}
-                        onChange={handleExtDatabaseChange}
-                        disabled={!extSource}
-                      />
-
-                      <Dropdown
-                        label="Схема"
-                        placeholder="Выберите схему"
-                        options={extDatabase ? (extSchemaOptions[extDatabase] || []) : []}
-                        value={extSchema}
-                        onChange={handleExtSchemaChange}
-                        disabled={!extDatabase}
-                      />
-
-                      <Dropdown
-                        label="Таблица"
-                        placeholder="Выберите таблицу"
-                        options={extSchema ? (extTableOptions[extSchema] || []) : []}
-                        value={extTable}
-                        onChange={setExtTable}
-                        disabled={!extSchema}
-                      />
-
-                      {/* Частота загрузки — кастомный дропдаун с описаниями */}
-                      <FrequencyDropdown
-                        value={loadFrequency}
-                        onChange={setLoadFrequency}
-                        options={loadFrequencyOptions}
-                      />
-
-                      {/* Время начала загрузки */}
-                      <div className="relative">
-                        <div
-                          className="dropdown-trigger flex items-center rounded-xl px-5 py-3 border-none text-left w-full bg-[rgba(25,25,25,0.05)]"
-                        >
-                          <div className="flex-1 flex flex-col gap-1">
-                            <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Время начала загрузки</span>
-                            <input
-                              type="time"
-                              value={loadTime}
-                              onChange={(e) => setLoadTime(e.target.value)}
-                              placeholder="--:--"
-                              className="bg-transparent border-none outline-none text-base leading-5 tracking-[0.16px] p-0 m-0 text-[#191919] placeholder:text-[#949494] w-full"
-                              style={{ fontFamily: 'inherit' }}
-                            />
-                          </div>
-                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="shrink-0 opacity-50">
-                            <circle cx="10" cy="10" r="8" stroke="#191919" strokeWidth="1.5"/>
-                            <path d="M10 6V10L13 12" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            {/* Description Section */}
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center py-2">
-                <span className="text-lg font-medium text-[#191919] leading-[22px] flex-1">Описание таблицы</span>
-                <button
-                  onClick={generateAIDescription}
-                  disabled={isGenerating || !canGenerate}
-                  className={`ai-generate-label ${isGenerating ? 'generating' : ''} ${(!canGenerate || isGenerating) ? 'disabled' : ''}`}
-                >
-                  <span>{isGenerating ? 'Генерация...' : 'Сгенерировать общее описание'}</span>
-                </button>
-              </div>
-              <div className="form-field bg-[rgba(25,25,25,0.05)] rounded-xl overflow-hidden">
-                <div className="flex flex-col px-5 pt-3 min-h-[108px]">
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Введите описание документа..."
-                    className="w-full bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 resize-none min-h-[80px] placeholder:text-[#949494]"
-                  />
-                  {/* LLM Suggestion для описания таблицы */}
-                  {llmDescSuggestion && (
-                    <div className="llm-suggestion">
-                      <button className="llm-dismiss-btn" onClick={() => setLlmDescSuggestion(null)} title="Закрыть">
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="#949494" strokeWidth="2" strokeLinecap="round"/></svg>
-                      </button>
-                      <p className="llm-suggestion-text"><span className="llm-suggestion-prefix">LLM:</span> {llmDescSuggestion}</p>
-                      <button className="llm-accept-btn" onClick={acceptDescSuggestion}>Принять</button>
-                    </div>
-                  )}
-                </div>
-                {/* Toolbar */}
-                <div className="flex items-center justify-between px-5 py-2 border-t border-[rgba(25,25,25,0.1)]">
-                  <div className="flex items-center gap-2">
-                    <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)] transition-colors">
-                      <span className="text-sm font-bold text-[#191919]">T</span>
-                    </button>
-                    <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)] transition-colors">
-                      <span className="text-sm font-bold text-[#191919]">B</span>
-                    </button>
-                    <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)] transition-colors">
-                      <span className="text-sm text-[#191919]">≡</span>
-                    </button>
-                    <button className="flex items-center justify-center w-8 h-8 rounded-lg border-none bg-transparent cursor-pointer hover:bg-[rgba(25,25,25,0.05)] transition-colors">
-                      <span className="text-sm text-[#191919]">🔗</span>
-                    </button>
-                    <div className="w-[1px] h-5 bg-[rgba(25,25,25,0.1)] mx-1" />
-                    <button
-                      onClick={generateAIDescription}
-                      disabled={isGenerating || !canGenerate}
-                      className={`flex items-center gap-1.5 h-8 px-3 rounded-lg border-none cursor-pointer transition-colors ${
-                        !canGenerate
-                          ? 'opacity-40 cursor-not-allowed'
-                          : isGenerating
-                            ? 'bg-[rgba(131,93,225,0.1)] cursor-wait'
-                            : 'bg-transparent hover:bg-[rgba(131,93,225,0.08)]'
-                      }`}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" stroke="#835de1" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <path d="M12.5 1.5L13 3L14.5 3.5L13 4L12.5 5.5L12 4L10.5 3.5L12 3L12.5 1.5Z" stroke="#835de1" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                      <span className="text-xs font-medium text-[#835de1] leading-[15px] tracking-[0.12px] whitespace-nowrap">
-                        {isGenerating ? 'Генерация...' : 'Сгенерировать ИИ'}
-                      </span>
-                    </button>
-                  </div>
-                  <span className="text-xs text-[rgba(25,25,25,0.45)] tracking-[0.12px]">{description.length} / 5 000</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Tags Section */}
-            <div className="flex flex-col gap-3" ref={tagDropdownRef}>
-              {/* Contextual Notification — подсказка (T-DS) */}
+          {/* Card 4: Теги */}
+          <div className={`w-[720px] ${cardCls}`} style={cardShadow}>
+            <div className="flex flex-col gap-[6px]" ref={tagDropdownRef}>
+              <SectionHeader title="Теги" />
               {tagHintVisible && (
-                <div
-                  className="flex items-start w-full box-border"
-                  style={{ padding: '0 var(--spacing-5x)', border: '1px solid var(--translucent-primitives-neutral-2)', borderRadius: 'var(--rounding-3x)' }}
-                >
-                  {/* Left Accessory — иконка */}
-                  <div className="flex items-start self-stretch shrink-0" style={{ padding: 'var(--spacing-3x) var(--spacing-3x) var(--spacing-3x) 0', color: 'var(--primitive-brand)' }}>
-                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                      <path d="M9.75 1.5L3.07 9.47a.75.75 0 00.58 1.22H8.25l-.75 5.44a.375.375 0 00.65.31L14.93 8.53a.75.75 0 00-.58-1.22H9.75l.75-5.44a.375.375 0 00-.65-.31L9.75 1.5Z" fill="currentColor"/>
-                    </svg>
-                  </div>
-                  {/* Text — основной контент */}
-                  <div className="flex flex-col flex-1 min-w-0" style={{ padding: 'var(--spacing-3x) 0', gap: '8px' }}>
-                    {/* Title row — заголовок + крестик */}
-                    <div className="flex items-start w-full" style={{ gap: '12px' }}>
-                      <div className="flex flex-col flex-1 min-w-0" style={{ gap: '5px' }}>
-                        <p className="m-0 w-full overflow-hidden text-ellipsis whitespace-nowrap" style={{ fontFamily: 'var(--font-family-tt-norms-tochka-extended)', fontWeight: 500, fontSize: '14px', lineHeight: '18px', letterSpacing: '0.01em', color: 'var(--primitive-primary)' }}>
-                          Как использовать теги?
-                        </p>
-                        <p className="m-0 w-full" style={{ fontFamily: 'var(--font-family-tt-norms-tochka-extended)', fontWeight: 400, fontSize: '14px', lineHeight: '18px', letterSpacing: '0.01em', color: 'var(--primitive-primary)', overflowWrap: 'anywhere' }}>
-                          Это своего рода группировка, вы можете создать группы для всей команды или личные, по тегам так же есть поиск в общем списке или и самого документа.
-                        </p>
+                <div className="flex items-start border border-[rgba(25,25,25,0.2)] rounded-xl px-5">
+                  <div className="flex items-start shrink-0 pr-3 py-3"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1L11.5 6.5L17 7.5L13 11.5L14 17L9 14.5L4 17L5 11.5L1 7.5L6.5 6.5L9 1Z" fill="#835de1"/></svg></div>
+                  <div className="flex-1 flex flex-col gap-[6px] min-w-0 py-3">
+                    <div className="flex items-start gap-3 w-full">
+                      <div className="flex-1 flex flex-col gap-[6px] min-w-0 text-sm text-[#191919] tracking-[0.14px]">
+                        <span className="font-medium leading-[18px]">Как использовать теги</span>
+                        <span className="leading-5" style={{ fontWeight: 400 }}>Это своего рода группировка, вы можете создать группы для всей команды или личные, по тегам так же есть поиск в общем списке или и самого документа.</span>
                       </div>
-                      <button
-                        className="inline-flex items-center justify-center shrink-0 p-0 border-0 bg-transparent cursor-pointer"
-                        style={{ color: 'var(--primitive-neutral-4)' }}
-                        onClick={() => setTagHintVisible(false)}
-                      >
-                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                          <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                      </button>
+                      <button onClick={() => setTagHintVisible(false)} className="shrink-0 w-[18px] h-[18px] flex items-center justify-center border-none bg-transparent cursor-pointer p-0"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 5l8 8M13 5l-8 8" stroke="#191919" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
                     </div>
                   </div>
                 </div>
               )}
-
               <div className="relative">
-                <div
-                  className="flex flex-col w-full cursor-text transition-all"
-                  style={{
-                    padding: '0 var(--spacing-5x)',
-                    borderRadius: 'var(--rounding-3x)',
-                    background: 'var(--container-transparent-1)',
-                    boxShadow: tagDropdownOpen ? 'inset 0 0 0 2px var(--primitive-brand)' : 'none',
-                  }}
-                  onClick={() => { setTagDropdownOpen(true); tagInputRef.current?.focus(); }}
-                >
-                  <div className="flex flex-col w-full" style={{ padding: 'var(--spacing-3x) 0', gap: 'var(--spacing-2x)' }}>
-                    {/* Label (T-DS .input__title) */}
-                    <div className="flex items-center" style={{ gap: 'var(--spacing-3x)', minHeight: '18px' }}>
-                      <p className="m-0 whitespace-nowrap" style={{ fontFamily: 'var(--font-family-tt-norms-tochka-extended)', fontWeight: 500, fontSize: '14px', lineHeight: '18px', letterSpacing: '0.01em', color: 'var(--primitive-primary)' }}>
-                        Теги
-                      </p>
-                    </div>
-                    {/* Tags + Input row */}
-                    <div className="flex items-center flex-wrap" style={{ gap: 'var(--spacing-2x)' }}>
-                      {tags.map(tag => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center justify-center whitespace-nowrap"
-                          style={{
-                            minHeight: '32px',
-                            padding: 'var(--spacing-1-5x) var(--spacing-2-5x)',
-                            borderRadius: 'var(--rounding-2-5x)',
-                            background: 'var(--container-transparent-1)',
-                            color: 'var(--primitive-brand)',
-                            gap: 'var(--spacing-2x)',
-                            cursor: 'pointer',
-                            fontFamily: 'var(--font-family-tt-norms-tochka-extended)',
-                            fontWeight: 500,
-                            fontSize: '14px',
-                            lineHeight: '18px',
-                            letterSpacing: '0.01em',
-                          }}
-                        >
-                          {tag}
-                          <span
-                            className="relative inline-flex items-center justify-center shrink-0"
-                            style={{ width: '12px', height: '12px', color: 'inherit', cursor: 'pointer' }}
-                            onClick={(e) => { e.stopPropagation(); removeTag(tag); }}
-                          >
-                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                              <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                            </svg>
-                          </span>
-                        </span>
-                      ))}
-                      <input
-                        ref={tagInputRef}
-                        type="text"
-                        value={tagInput}
-                        onChange={(e) => { setTagInput(e.target.value); setTagDropdownOpen(true); }}
-                        onFocus={() => setTagDropdownOpen(true)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && tagInput.trim()) {
-                            e.preventDefault();
-                            addTag(tagInput);
-                          } else if (e.key === 'Backspace' && !tagInput && tags.length > 0) {
-                            removeTag(tags[tags.length - 1]);
-                          }
-                        }}
-                        placeholder={tags.length === 0 ? 'Начните вводить тег...' : ''}
-                        className="tags-input-field flex-1 min-w-[120px] p-0 m-0 border-0 outline-0 bg-transparent"
-                        style={{
-                          fontFamily: 'var(--font-family-tt-norms-tochka-extended)',
-                          fontWeight: 400,
-                          fontSize: '16px',
-                          lineHeight: '20px',
-                          letterSpacing: '0.01em',
-                          color: 'var(--primitive-primary)',
-                        }}
-                      />
-                    </div>
+                <button onClick={() => { setTagDropdownOpen(!tagDropdownOpen); setTimeout(() => tagInputRef.current?.focus(), 50); }} className={`flex items-center rounded-xl px-5 w-full text-left transition-all border-none ${tagDropdownOpen ? 'bg-[rgba(25,25,25,0.05)] ring-2 ring-[#835de1] cursor-pointer' : 'bg-[rgba(25,25,25,0.05)] cursor-pointer hover:bg-[rgba(25,25,25,0.08)]'}`}>
+                  <div className="flex-1 flex flex-col gap-2 py-3">
+                    <div className="flex items-center h-5"><span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Теги</span></div>
+                    {tagDropdownOpen ? (
+                      <input ref={tagInputRef} type="text" value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && tagInput.trim()) { e.preventDefault(); addTag(tagInput); } }} placeholder="Начните вводить" className="bg-transparent border-none outline-none text-base leading-5 tracking-[0.16px] p-0 m-0 text-[#191919] placeholder:text-[#949494] w-full" style={{ fontFamily: 'inherit' }} onClick={(e) => e.stopPropagation()} />
+                    ) : (
+                      <span className="text-base leading-5 tracking-[0.16px] text-[#949494] truncate">Начните вводить</span>
+                    )}
                   </div>
-                </div>
-
-                {/* Дропдаун популярных тегов (T-DS Popup) */}
+                  <div className="flex items-center justify-center pl-4 self-stretch shrink-0">
+                    <img src={`${import.meta.env.BASE_URL}assets/icon-chevron-down.svg`} alt="" className={`w-3 h-3 transition-transform ${tagDropdownOpen ? 'rotate-180' : ''}`} />
+                  </div>
+                </button>
                 {tagDropdownOpen && (filteredPopularTags.length > 0 || showCreateOption) && (
-                  <div
-                    className="absolute top-full left-0 right-0 z-50 overflow-hidden"
-                    style={{
-                      marginTop: '4px',
-                      background: 'var(--popup-primary)',
-                      borderRadius: 'var(--rounding-3x)',
-                      boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
-                      padding: 'var(--spacing-1-5x) 0',
-                    }}
-                  >
-                    <div className="overflow-y-auto" style={{ maxHeight: '240px' }}>
-                      {filteredPopularTags.map(tag => (
-                        <button
-                          key={tag}
-                          onClick={() => addTag(tag)}
-                          className="flex items-center w-full border-none bg-transparent cursor-pointer transition-colors text-left hover:bg-[#1919191a]"
-                          style={{ padding: 'var(--spacing-2-5x) var(--spacing-5x)' }}
-                        >
-                          <span style={{ flex: 1, fontFamily: 'var(--font-family-tt-norms-tochka-extended)', fontWeight: 500, fontSize: '16px', lineHeight: '20px', letterSpacing: '0.01em', color: 'var(--primitive-primary)' }}>
-                            {tag}
-                          </span>
-                        </button>
-                      ))}
-                      {showCreateOption && (
-                        <button
-                          onClick={() => addTag(tagInput)}
-                          className="flex items-center w-full border-none bg-transparent cursor-pointer transition-colors text-left hover:bg-[rgba(131,93,225,0.04)]"
-                          style={{ gap: 'var(--spacing-2x)', padding: 'var(--spacing-2-5x) var(--spacing-5x)', borderTop: '1px solid var(--translucent-primitives-neutral-2)' }}
-                        >
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                            <path d="M8 3v10M3 8h10" stroke="var(--primitive-brand)" strokeWidth="1.5" strokeLinecap="round" />
-                          </svg>
-                          <span style={{ fontFamily: 'var(--font-family-tt-norms-tochka-extended)', fontWeight: 500, fontSize: '16px', lineHeight: '20px', letterSpacing: '0.01em', color: 'var(--primitive-brand)' }}>
-                            Создать «{tagInput.trim()}»
-                          </span>
-                        </button>
-                      )}
-                    </div>
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-[0px_4px_16px_rgba(0,0,0,0.12)] border border-[rgba(25,25,25,0.08)] z-50 overflow-hidden max-h-[240px] overflow-y-auto">
+                    {filteredPopularTags.map((t) => (
+                      <button key={t} onClick={() => addTag(t)} className="flex items-center w-full px-5 py-3 border-none text-left cursor-pointer transition-colors text-base leading-5 tracking-[0.16px] bg-transparent text-[#191919] hover:bg-[rgba(25,25,25,0.04)]">{t}</button>
+                    ))}
+                    {showCreateOption && (
+                      <button onClick={() => addTag(tagInput)} className="flex items-center gap-2 w-full px-5 py-3 border-none cursor-pointer text-left hover:bg-[rgba(131,93,225,0.04)]" style={{ borderTop: filteredPopularTags.length > 0 ? '1px solid rgba(25,25,25,0.08)' : 'none' }}>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="#835de1" strokeWidth="1.5" strokeLinecap="round" /></svg>
+                        <span className="text-base font-medium text-[#835de1] leading-5 tracking-[0.16px]">{`Создать \u00ab${tagInput.trim()}\u00bb`}</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Fields Table — только если выбрана таблица */}
-            {table && (
-            <div className="flex flex-col" style={{ gap: 6 }}>
-              <div className="flex items-center" style={{ height: 78, padding: '8px 0' }}>
-                <span className="text-lg font-medium text-[#191919] leading-[22px] flex-1">Описание полей</span>
-                <button
-                  onClick={generateFieldDescriptions}
-                  disabled={isGeneratingFields || !canGenerate}
-                  className={`ai-generate-label ${isGeneratingFields ? 'generating' : ''} ${(!canGenerate || isGeneratingFields) ? 'disabled' : ''}`}
-                >
-                  <span>{isGeneratingFields ? 'Генерация...' : 'Сгенерировать описание полей'}</span>
-                </button>
-              </div>
-
-              {/* Table — поля из таблицы */}
-              <div className="flex flex-col gap-0.5 overflow-hidden" style={{ borderRadius: 12 }}>
-                {fields.map((field, i) => (
-                  <div key={i} className="flex gap-0.5" style={{ minHeight: 60 }}>
-                    {/* Название + тип */}
-                    <div className="bg-[rgba(25,25,25,0.05)] flex items-start" style={{ width: 240, padding: '10px 20px', gap: 10 }}>
-                      <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                        <span className="text-base text-[#191919] leading-5 tracking-[0.16px]" style={{ wordBreak: 'break-word' }}>{field.name || 'Имя поля'}</span>
-                        {field.type && (
-                          <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]" style={{ wordBreak: 'break-word' }}>{field.type}</span>
-                        )}
-                      </div>
-                    </div>
-                    {/* Описание */}
-                    <div className="bg-[rgba(25,25,25,0.05)] flex flex-col flex-1 min-w-0" style={{ padding: '10px 20px', gap: 4 }}>
-                      <div className="flex items-center" style={{ gap: 10 }}>
-                        <textarea
-                          value={field.description}
-                          onChange={(e) => {
-                            handleFieldChange(i, 'description', e.target.value);
-                            e.target.style.height = 'auto';
-                            e.target.style.height = e.target.scrollHeight + 'px';
-                          }}
-                          onInput={(e) => {
-                            e.target.style.height = 'auto';
-                            e.target.style.height = e.target.scrollHeight + 'px';
-                          }}
-                          ref={(el) => {
-                            if (el) {
-                              el.style.height = 'auto';
-                              el.style.height = el.scrollHeight + 'px';
-                            }
-                          }}
-                          placeholder="Заполните описание"
-                          rows={1}
-                          style={{ fontFamily: 'inherit', resize: 'none', overflow: 'hidden' }}
-                          className="flex-1 min-w-0 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 placeholder:text-[#949494]"
-                        />
-                        {/* Красная иконка предупреждения если нет описания */}
-                        {!field.description && !llmFieldSuggestions[i] && (
-                          <img src={`${import.meta.env.BASE_URL}assets/icon-warning-circle.svg`} alt="Нет описания" style={{ width: 18, height: 18, flexShrink: 0 }} />
-                        )}
-                      </div>
-                      {/* LLM Suggestion для поля */}
-                      {llmFieldSuggestions[i] && (
-                        <div className="llm-field-suggestion">
-                          <button className="llm-dismiss-btn" onClick={() => dismissFieldSuggestion(i)} title="Закрыть">
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="#949494" strokeWidth="2" strokeLinecap="round"/></svg>
-                          </button>
-                          <span className="llm-suggestion-text"><span className="llm-suggestion-prefix">LLM:</span> {llmFieldSuggestions[i]}</span>
-                          <button className="llm-accept-btn" onClick={() => acceptFieldSuggestion(i)}>Принять</button>
-                        </div>
-                      )}
-                    </div>
-                    {/* Корзина — серая, неактивная для полей из таблицы */}
-                    <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center" style={{ padding: '10px 20px' }}>
-                      <img src={`${import.meta.env.BASE_URL}assets/icon-trash-black.svg`} alt="" style={{ width: 20, height: 20, opacity: 0.25, cursor: 'default' }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Кнопка «Принять всё» — появляется когда есть хотя бы одно LLM-предложение */}
-              {Object.keys(llmFieldSuggestions).length > 0 && (
-                <div className="llm-suggestion" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', marginTop: 8 }}>
-                  <span className="llm-suggestion-text" style={{ margin: 0 }}>
-                    <span className="llm-suggestion-prefix">LLM: </span>
-                    {Object.keys(llmFieldSuggestions).length} {Object.keys(llmFieldSuggestions).length === 1 ? 'предложение' : Object.keys(llmFieldSuggestions).length < 5 ? 'предложения' : 'предложений'} для полей
-                  </span>
-                  <button className="llm-accept-btn" onClick={acceptAllFieldSuggestions}>Принять всё</button>
-                </div>
-              )}
-
-              {/* Поля которых нет в таблице */}
-              {missingFields.length > 0 && (
-                <div className="flex flex-col items-start" style={{ marginTop: 20 }}>
-                  {/* Заголовок блока */}
-                  <div className="flex flex-col gap-0.5" style={{ padding: '8px 0', height: 54, justifyContent: 'center' }}>
-                    <span className="text-sm font-medium text-[#191919] leading-5 tracking-[0.14px]">
-                      Поля которых нет в таблице
-                    </span>
-                    <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
-                      Обратитесь к автору таблицы или удалите их
-                    </span>
-                  </div>
-
-                  {/* Таблица missing-полей */}
-                  <div className="flex flex-col gap-0.5 overflow-hidden w-full" style={{ borderRadius: 12 }}>
-                    {missingFields.map((field, i) => (
-                      <div key={i} className="flex gap-0.5" style={{ minHeight: 60 }}>
-                        {/* Название + тип — редактируемое */}
-                        <div className="bg-[rgba(25,25,25,0.05)] flex items-start" style={{ width: 240, padding: '10px 20px', gap: 10 }}>
-                          <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                            <input
-                              type="text"
-                              value={field.name}
-                              onChange={(e) => {
-                                const updated = [...missingFields];
-                                updated[i] = { ...updated[i], name: e.target.value };
-                                setMissingFields(updated);
-                              }}
-                              placeholder="Имя поля"
-                              style={{ fontFamily: 'inherit', wordBreak: 'break-word' }}
-                              className="w-full min-w-0 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 placeholder:text-[#949494]"
-                            />
-                            <input
-                              type="text"
-                              value={field.type || ''}
-                              onChange={(e) => {
-                                const updated = [...missingFields];
-                                updated[i] = { ...updated[i], type: e.target.value };
-                                setMissingFields(updated);
-                              }}
-                              placeholder="Тип"
-                              style={{ fontFamily: 'inherit' }}
-                              className="w-full min-w-0 bg-transparent border-none outline-none text-sm text-[#676767] leading-[18px] tracking-[0.14px] p-0 m-0 placeholder:text-[#949494]"
-                            />
-                          </div>
-                        </div>
-                        {/* Описание */}
-                        <div className="bg-[rgba(25,25,25,0.05)] flex flex-1 items-center min-w-0" style={{ padding: '10px 20px', gap: 10 }}>
-                          <textarea
-                            value={field.description}
-                            onChange={(e) => {
-                              const updated = [...missingFields];
-                              updated[i] = { ...updated[i], description: e.target.value };
-                              setMissingFields(updated);
-                              e.target.style.height = 'auto';
-                              e.target.style.height = e.target.scrollHeight + 'px';
-                            }}
-                            onInput={(e) => {
-                              e.target.style.height = 'auto';
-                              e.target.style.height = e.target.scrollHeight + 'px';
-                            }}
-                            ref={(el) => {
-                              if (el) {
-                                el.style.height = 'auto';
-                                el.style.height = el.scrollHeight + 'px';
-                              }
-                            }}
-                            placeholder="Заполните описание"
-                            rows={1}
-                            style={{ fontFamily: 'inherit', resize: 'none', overflow: 'hidden' }}
-                            className="flex-1 min-w-0 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 placeholder:text-[#949494]"
-                          />
-                          {/* Красная иконка предупреждения если нет описания */}
-                          {!field.description && (
-                            <img src={`${import.meta.env.BASE_URL}assets/icon-warning-circle.svg`} alt="Нет описания" style={{ width: 18, height: 18, flexShrink: 0 }} />
-                          )}
-                        </div>
-                        {/* Корзина — чёрная, активная для missing-полей */}
-                        <div
-                          className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors"
-                          style={{ padding: '10px 20px' }}
-                          onClick={() => setMissingFields(prev => prev.filter((_, idx) => idx !== i))}
-                        >
-                          <img src={`${import.meta.env.BASE_URL}assets/icon-trash-black.svg`} alt="Удалить" style={{ width: 20, height: 20 }} />
-                        </div>
+              {tags.length > 0 && (
+                <div className="flex flex-col items-start w-full">
+                  <div className="flex items-center gap-3 py-2 pr-3"><span className="text-xs text-[#191919] leading-[15px] tracking-[0.12px]">Системные метки:</span></div>
+                  <div className="flex flex-wrap gap-[6px] items-center w-full">
+                    {tags.map((tg) => (
+                      <div key={tg} className="flex items-center gap-1.5 bg-[#f4f4f4] rounded-[10px] px-[10px] py-[7px]">
+                        <span className="text-sm font-medium text-[#676767] leading-[18px] tracking-[0.14px] whitespace-nowrap">{tg}</span>
+                        <button onClick={() => removeTag(tg)} className="flex items-center justify-center w-4 h-4 border-none bg-transparent cursor-pointer p-0"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 3l6 6M9 3l-6 6" stroke="#949494" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-
-              {/* Кнопка «Добавить строку» */}
-              <div
-                className="bg-[rgba(25,25,25,0.05)] flex items-center gap-2 cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors"
-                style={{ borderRadius: 8, padding: '0 12px', height: 40, marginTop: 20 }}
-                onClick={() => setMissingFields(prev => [...prev, { name: '', type: '', description: '' }])}
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M8 3V13M3 8H13" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Добавить строку</span>
-              </div>
             </div>
-            )}
           </div>
 
-          {/* Footer */}
-          <div className="flex flex-col items-center px-5 py-3">
+          {/* Card 5: Описание полей */}
+          {table && (
+          <div className={`w-[720px] ${cardCls}`} style={cardShadow}>
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-[6px]">
+                <SectionHeader title="Описание полей" rightText={isGeneratingFields ? 'Генерация...' : 'Сгенерировать LLM'} onRightClick={generateFieldDescriptions} />
+                <div className="flex flex-col" style={{ gap: 14 }}>
+                  <div className="flex flex-col gap-0.5 overflow-hidden rounded-xl">
+                    <div className="flex gap-0.5 items-center rounded-t-xl overflow-hidden">
+                      <div className="bg-[rgba(25,25,25,0.05)] flex items-center px-5 w-[280px] shrink-0"><div className="flex-1 py-2"><span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Название</span></div></div>
+                      <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-5 min-w-0"><div className="flex-1 py-2"><span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Описание</span></div></div>
+                    </div>
+                    {fields.map((field, i) => (
+                      <div key={i} className="flex gap-0.5 items-stretch">
+                        <div className="bg-[rgba(25,25,25,0.05)] flex items-start px-5 py-[10px] w-[280px] shrink-0">
+                          <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                            <span className="text-base text-[#191919] leading-5 tracking-[0.16px]" style={{ wordBreak: 'break-word' }}>{field.name || 'Имя поля'}</span>
+                            {field.type && <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]" style={{ wordBreak: 'break-word' }}>{field.type}</span>}
+                          </div>
+                        </div>
+                        <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex flex-col min-w-0 px-5 py-[10px]" style={{ gap: 4 }}>
+                          <div className="flex items-center gap-[10px]">
+                            <textarea value={field.description} onChange={(e) => { handleFieldChange(i, 'description', e.target.value); e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} onInput={(e) => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder="Заполните описание" rows={1} style={{ fontFamily: 'inherit', resize: 'none', overflow: 'hidden' }} className="flex-1 min-w-0 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 placeholder:text-[#949494]" />
+                            {!field.description && !llmFieldSuggestions[i] && <img src={`${import.meta.env.BASE_URL}assets/icon-warning-circle.svg`} alt="" style={{ width: 18, height: 18, flexShrink: 0 }} />}
+                          </div>
+                          {llmFieldSuggestions[i] && (
+                            <div className="llm-field-suggestion">
+                              <button className="llm-dismiss-btn" onClick={() => dismissFieldSuggestion(i)} title="Закрыть"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="#949494" strokeWidth="2" strokeLinecap="round"/></svg></button>
+                              <span className="llm-suggestion-text"><span className="llm-suggestion-prefix">LLM:</span> {llmFieldSuggestions[i]}</span>
+                              <button className="llm-accept-btn" onClick={() => acceptFieldSuggestion(i)}>Принять</button>
+                            </div>
+                          )}
+                        </div>
+                        <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center shrink-0" style={{ width: 58, padding: '10px 20px' }}>
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ opacity: 0.25 }}><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {Object.keys(llmFieldSuggestions).length > 0 && (
+                    <div className="llm-suggestion" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px' }}>
+                      <span className="llm-suggestion-text" style={{ margin: 0 }}><span className="llm-suggestion-prefix">LLM: </span>{Object.keys(llmFieldSuggestions).length} {Object.keys(llmFieldSuggestions).length === 1 ? 'предложение' : Object.keys(llmFieldSuggestions).length < 5 ? 'предложения' : 'предложений'} для полей</span>
+                      <button className="llm-accept-btn" onClick={acceptAllFieldSuggestions}>Принять всё</button>
+                    </div>
+                  )}
+                  {/* Missing fields */}
+                  {missingFields.length > 0 && (
+                    <div className="flex flex-col items-start" style={{ marginTop: 20 }}>
+                      <div className="flex flex-col gap-0.5" style={{ padding: '8px 0', height: 54, justifyContent: 'center' }}>
+                        <span className="text-sm font-medium text-[#191919] leading-5 tracking-[0.14px]">Поля которых нет в таблице</span>
+                        <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">Обратитесь к автору таблицы или удалите их</span>
+                      </div>
+                      <div className="flex flex-col gap-0.5 overflow-hidden w-full rounded-xl">
+                        {missingFields.map((field, i) => (
+                          <div key={i} className="flex gap-0.5" style={{ minHeight: 60 }}>
+                            <div className="bg-[rgba(25,25,25,0.05)] flex items-start" style={{ width: 280, padding: '10px 20px', gap: 10 }}>
+                              <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                                <input type="text" value={field.name} onChange={(e) => { const updated = [...missingFields]; updated[i] = { ...updated[i], name: e.target.value }; setMissingFields(updated); }} placeholder="Имя поля" style={{ fontFamily: 'inherit', wordBreak: 'break-word' }} className="w-full min-w-0 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 placeholder:text-[#949494]" />
+                                <input type="text" value={field.type || ''} onChange={(e) => { const updated = [...missingFields]; updated[i] = { ...updated[i], type: e.target.value }; setMissingFields(updated); }} placeholder="Тип" style={{ fontFamily: 'inherit' }} className="w-full min-w-0 bg-transparent border-none outline-none text-sm text-[#676767] leading-[18px] tracking-[0.14px] p-0 m-0 placeholder:text-[#949494]" />
+                              </div>
+                            </div>
+                            <div className="bg-[rgba(25,25,25,0.05)] flex flex-1 items-center min-w-0" style={{ padding: '10px 20px', gap: 10 }}>
+                              <textarea value={field.description} onChange={(e) => { const updated = [...missingFields]; updated[i] = { ...updated[i], description: e.target.value }; setMissingFields(updated); e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} onInput={(e) => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder="Заполните описание" rows={1} style={{ fontFamily: 'inherit', resize: 'none', overflow: 'hidden' }} className="flex-1 min-w-0 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 placeholder:text-[#949494]" />
+                              {!field.description && <img src={`${import.meta.env.BASE_URL}assets/icon-warning-circle.svg`} alt="" style={{ width: 18, height: 18, flexShrink: 0 }} />}
+                            </div>
+                            <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors" style={{ padding: '10px 20px' }} onClick={() => setMissingFields(prev => prev.filter((_, idx) => idx !== i))}>
+                              <img src={`${import.meta.env.BASE_URL}assets/icon-trash-black.svg`} alt="Удалить" style={{ width: 20, height: 20 }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center gap-2 cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors rounded-lg px-3 h-10" style={{ marginTop: 20 }} onClick={() => setMissingFields(prev => [...prev, { name: '', type: '', description: '' }])}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M3 8H13" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Добавить строку</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          )}
+
+          {/* Save */}
+          <div className="w-[720px] pb-8 pt-2">
             <button
               onClick={() => {
                 const isExternal = storageType === 'external';
@@ -1366,64 +1006,39 @@ export default function NewDocumentPage() {
                   description: f.description || '',
                 }));
                 const parsedTags = tags.length > 0 ? tags : [];
-
-                // External source metadata
                 const externalMeta = isExternal ? {
-                  storageType: 'external',
-                  extSource,
-                  extDatabase,
-                  extSchema,
-                  extTable,
-                  loadFrequency,
-                  loadTime,
-                } : {
-                  storageType: 'DWH',
-                };
-
+                  storageType: 'external', extSource, extDatabase, extSchema, extTable, loadFrequency, loadTime,
+                } : { storageType: 'DWH' };
                 if (isEditMode && existingDoc) {
                   updateDocument(id, {
-                    name: tableName,
-                    fullPath,
+                    name: tableName, fullPath,
                     description: description.slice(0, 80) || existingDoc.description,
                     descriptionFull: description || existingDoc.descriptionFull,
                     database: usedDatabase || existingDoc.database,
                     dbColor: isExternal ? '#2196F3' : (dbColors[database] || existingDoc.dbColor),
                     schema: usedSchema || existingDoc.schema,
                     circles: owner ? `${owner} (Якорный Круг)` : existingDoc.circles,
-                    tags: parsedTags,
-                    fields: parsedFields,
+                    tags: parsedTags, fields: parsedFields,
                     missingFields: missingFields.filter(f => f.name),
-                    updatedAt: 'только что',
-                    ...externalMeta,
+                    updatedAt: 'только что', ...externalMeta,
                   });
                   showAlert('Изменения сохранены');
                   navigate(`/document/${id}`);
                 } else {
                   const newId = String(Date.now());
-                  const newDoc = {
-                    id: newId,
-                    name: tableName,
-                    fullPath,
+                  addDocument({
+                    id: newId, name: tableName, fullPath,
                     description: description.slice(0, 80) || 'Новый документ',
                     descriptionFull: description || 'Описание не указано',
-                    author: 'Антон Вараксин',
-                    authorAvatar: '/assets/avatar-boy.svg',
+                    author: 'Антон Вараксин', authorAvatar: '/assets/avatar-boy.svg',
                     database: usedDatabase || 'ClickHouse',
                     dbColor: isExternal ? '#2196F3' : (dbColors[database] || '#facc15'),
-                    schema: usedSchema || 'STAGE',
-                    status: 'Черновик',
-                    starred: false,
-                    createdAt: 'только что',
-                    updatedAt: 'только что',
+                    schema: usedSchema || 'STAGE', status: 'Черновик',
+                    starred: false, createdAt: 'только что', updatedAt: 'только что',
                     circles: owner ? `${owner} (Якорный Круг)` : 'Не указан',
-                    roles: [],
-                    tags: parsedTags,
-                    fields: parsedFields,
-                    missingFields: [],
-                    experts: [],
-                    ...externalMeta,
-                  };
-                  addDocument(newDoc);
+                    roles: [], tags: parsedTags, fields: parsedFields,
+                    missingFields: [], experts: [], ...externalMeta,
+                  });
                   showAlert('Документ успешно создан');
                   navigate(`/document/${newId}`);
                 }
@@ -1435,45 +1050,25 @@ export default function NewDocumentPage() {
           </div>
         </div>
       </div>
-      </div>
-
-      {/* Правая панель LLM — плавно появляется после выбора таблицы, сдвигает контент */}
+      {/* LLM Panel */}
       <div className={`llm-panel ${showLLMPanel ? 'visible' : ''}`}>
         <div className="llm-panel-content">
-          <button className="llm-panel-close" onClick={() => setLlmDismissed(true)} title="Закрыть">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-          </button>
+          <button className="llm-panel-close" onClick={() => setLlmDismissed(true)} title="Закрыть"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
           <div className="llm-panel-text">
             <h3 className="llm-panel-title">Генерация описания LLM</h3>
-            <p className="llm-panel-description">
-              Вы можете сгенерировать все описание документа с помощью модели LLM. Это займет несколько минут, после завершения вы сможете принять или поправить предложенный текст.
-            </p>
+            <p className="llm-panel-description">Вы можете сгенерировать все описание документа с помощью модели LLM. Это займет несколько минут, после завершения вы сможете принять или поправить предложенный текст.</p>
           </div>
           {isGeneratingAll ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-              <div className="llm-generating-row">
-                <div className="llm-spinner">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2C6.48 2 2 6.48 2 12" stroke="#835de1" strokeWidth="2.5" strokeLinecap="round"/>
-                  </svg>
-                </div>
-                <span className="llm-generating-text">Идет генерация</span>
-              </div>
+              <div className="llm-generating-row"><div className="llm-spinner"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12" stroke="#835de1" strokeWidth="2.5" strokeLinecap="round"/></svg></div><span className="llm-generating-text">Идет генерация</span></div>
               <div className="llm-generating-hint">Это займет несколько минут</div>
             </div>
           ) : (
             <button className="llm-panel-btn" onClick={generateAll}>
               {generationDone ? (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M19.2655 4.32106C19.6401 3.91566 20.2729 3.89092 20.6786 4.26539C21.0833 4.64012 21.1085 5.27303 20.7342 5.67848L8.73423 18.6785C8.34912 19.095 7.69429 19.1075 7.29282 18.7068L3.29282 14.7068C2.90235 14.3163 2.90244 13.6833 3.29282 13.2927C3.68334 12.9022 4.31636 12.9022 4.70688 13.2927L7.97055 16.5564L19.2655 4.32106Z" fill="#3F9180"/>
-                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19.2655 4.32106C19.6401 3.91566 20.2729 3.89092 20.6786 4.26539C21.0833 4.64012 21.1085 5.27303 20.7342 5.67848L8.73423 18.6785C8.34912 19.095 7.69429 19.1075 7.29282 18.7068L3.29282 14.7068C2.90235 14.3163 2.90244 13.6833 3.29282 13.2927C3.68334 12.9022 4.31636 12.9022 4.70688 13.2927L7.97055 16.5564L19.2655 4.32106Z" fill="#3F9180"/></svg>
               ) : (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M3.5 20.5L14 10M10 14L20.5 3.5" stroke="#835de1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M18.5 8.5L19.5 6.5L21.5 5.5L19.5 4.5L18.5 2.5L17.5 4.5L15.5 5.5L17.5 6.5L18.5 8.5Z" fill="#835de1"/>
-                  <path d="M8.5 6.5L9.25 4.75L11 4L9.25 3.25L8.5 1.5L7.75 3.25L6 4L7.75 4.75L8.5 6.5Z" fill="#835de1"/>
-                  <path d="M4.5 11.5L5.25 9.75L7 9L5.25 8.25L4.5 6.5L3.75 8.25L2 9L3.75 9.75L4.5 11.5Z" fill="#835de1"/>
-                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3.5 20.5L14 10M10 14L20.5 3.5" stroke="#835de1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M18.5 8.5L19.5 6.5L21.5 5.5L19.5 4.5L18.5 2.5L17.5 4.5L15.5 5.5L17.5 6.5L18.5 8.5Z" fill="#835de1"/><path d="M8.5 6.5L9.25 4.75L11 4L9.25 3.25L8.5 1.5L7.75 3.25L6 4L7.75 4.75L8.5 6.5Z" fill="#835de1"/><path d="M4.5 11.5L5.25 9.75L7 9L5.25 8.25L4.5 6.5L3.75 8.25L2 9L3.75 9.75L4.5 11.5Z" fill="#835de1"/></svg>
               )}
               <span>{generationDone ? 'Запустить снова' : 'Запустить'}</span>
             </button>
@@ -1483,3 +1078,4 @@ export default function NewDocumentPage() {
     </div>
   );
 }
+
