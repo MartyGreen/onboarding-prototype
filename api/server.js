@@ -12,6 +12,7 @@
  *                            (по умолчанию http://localhost:5173,http://localhost:5174,https://martygreen.github.io)
  */
 
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import crypto from 'node:crypto';
