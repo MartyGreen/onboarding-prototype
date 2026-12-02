@@ -364,8 +364,13 @@ export default function DocumentPage() {
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
+      {/* Content */}
+      <div className="flex gap-8 px-8 pb-8 flex-1 items-start">
+        {/* Left Column */}
+        <div className="flex flex-col gap-[14px] flex-1 min-w-0 max-w-[900px] mx-auto">
+
       {/* Header */}
-      <header className="flex items-center gap-4 px-8 pb-6" style={{ paddingTop: 19 }}>
+      <header className="flex items-center gap-4 pb-6" style={{ paddingTop: 19 }}>
         <button
           onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')}
           className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors shrink-0"
@@ -377,51 +382,10 @@ export default function DocumentPage() {
             {doc.fullPath}
           </h1>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {/* 1. Связи (layer-copy) */}
-          <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
-            <img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="" className="w-5 h-5" />
-          </button>
-          {/* 2. Избранное */}
-          <button
-            onClick={() => {
-              const wasStarred = doc.starred;
-              toggleStarred(doc.id);
-              showAlert(wasStarred ? 'Документ убран из избранного' : 'Документ добавлен в избранное');
-            }}
-            className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
-            title={doc.starred ? 'Убрать из избранного' : 'Добавить в избранное'}
-          >
-            {doc.starred ? (
-              <svg width="20" height="20" viewBox="0 0 16.5456 16.1406" fill="#191919" xmlns="http://www.w3.org/2000/svg">
-                <path d="M7.40924 0.495979C7.79511 -0.165363 8.75084 -0.16529 9.13678 0.495979L11.5362 4.61024C11.6859 4.86674 11.9425 5.04363 12.2354 5.09266L15.709 5.67176C16.5381 5.80994 16.8372 6.84677 16.209 7.40516L13.6749 9.65809C13.4244 9.88088 13.3014 10.2149 13.3487 10.5468L13.9844 14.997C14.102 15.8197 13.2226 16.4184 12.5001 16.0077L8.76666 13.8856C8.46037 13.7118 8.08457 13.7116 7.77838 13.8856L4.04498 16.0077C3.32253 16.4179 2.44408 15.8195 2.56158 14.997L3.19732 10.5468C3.24461 10.2148 3.12181 9.88089 2.87115 9.65809L0.335996 7.40516C-0.291363 6.84686 0.00779379 5.81047 0.835996 5.67176L4.30963 5.09266C4.60266 5.04382 4.85899 4.86671 5.00885 4.61024L7.40924 0.495979Z" />
-              </svg>
-            ) : (
-              <svg width="20" height="20" viewBox="0 0 17.9002 16.9038" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M8.15157 0.350462C8.57826 -0.116784 9.32259 -0.116857 9.74923 0.350462L9.83516 0.457884L12.5256 4.25769L17.1555 5.78406C17.8744 6.02155 18.1357 6.90494 17.6584 7.49499L14.6164 11.2538L14.9934 15.7274C15.0585 16.5031 14.3099 17.0908 13.5734 16.8485L8.94942 15.3241L4.32637 16.8485C3.5901 17.0905 2.84141 16.503 2.90645 15.7274L3.28341 11.2538L0.241413 7.49499C-0.235541 6.90484 0.0262741 6.02133 0.745319 5.78406L5.37325 4.25769L8.06563 0.457884L8.15157 0.350462ZM6.83223 5.66003C6.6982 5.84917 6.50627 5.99081 6.28633 6.06335L2.63008 7.26745L5.07051 10.2831C5.24591 10.5002 5.33117 10.7772 5.30782 11.0555L5.01583 14.5145L8.61055 13.3309L8.77852 13.2899C8.89182 13.2718 9.00799 13.2719 9.1213 13.2899L9.28926 13.3309L12.884 14.5145L12.593 11.0555C12.5696 10.7771 12.6548 10.5002 12.8303 10.2831L15.2688 7.26745L11.6135 6.06335C11.3938 5.99078 11.2025 5.84901 11.0686 5.66003L8.9504 2.66784L6.83223 5.66003Z" fill="#191919" />
-              </svg>
-            )}
-          </button>
-          {/* 3. Редактировать */}
-          <button
-            onClick={() => navigate(`/document/${id}/edit`)}
-            className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
-          >
-            <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="" className="w-5 h-5" />
-          </button>
-          {/* 4. Копировать */}
-          <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
-            <img src={`${import.meta.env.BASE_URL}assets/icon-trash.svg`} alt="" className="w-5 h-5" />
-          </button>
-          {/* 5. Удалить */}
-          <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
-            <img src={`${import.meta.env.BASE_URL}assets/icon-arrows-rotation.svg`} alt="" className="w-5 h-5" />
-          </button>
-        </div>
       </header>
 
       {/* Toolbar chips */}
-      <div className="flex items-center gap-2 px-8 pb-4">
+      <div className="flex items-center gap-2 pb-4">
         <button
           className={`px-3 h-10 rounded-xl text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px] cursor-pointer transition-colors ${
             activeTab === 'description'
@@ -447,13 +411,9 @@ export default function DocumentPage() {
         </button>
       </div>
 
-      {/* Content */}
-      <div className="flex gap-8 px-8 pb-8 flex-1 items-start">
-        {/* Left Column */}
-        <div className="flex flex-col gap-[14px] flex-1 min-w-0">
           {activeTab === 'description' && (<>
           {/* Description Card */}
-          <div className="py-8 max-w-[900px]">
+          <div className="py-8">
             <div className="flex items-center justify-between mb-4">
               <h3 className="ts-500-l m-0" style={{ color: 'var(--primitive-primary)' }}>
                 Описание документа
@@ -1057,7 +1017,7 @@ export default function DocumentPage() {
 
             {/* Create new topic button */}
             {!isNewTopicOpen && (
-              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4">
+              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 w-[330px]">
                 <div
                   className="flex items-center gap-3 cursor-pointer"
                   onClick={() => setIsNewTopicOpen(true)}
@@ -1102,7 +1062,7 @@ export default function DocumentPage() {
 
             {/* Add Expert — скрываем если уже добавлен */}
             {!doc.experts.some(e => e.isSelf) && (
-              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 mt-3">
+              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 mt-3 w-[330px]">
                 <div>
                   <div
                     className="flex items-center gap-3 cursor-pointer"
@@ -1132,7 +1092,49 @@ export default function DocumentPage() {
         </div>
 
         {/* Right Column */}
-        <div className="w-[280px] shrink-0 flex flex-col gap-4 pb-6">
+        <div className="w-[280px] shrink-0 flex flex-col gap-4 pb-6 sticky top-0 self-start max-h-screen overflow-y-auto">
+          {/* Action buttons */}
+          <div className="flex items-center gap-2 justify-end mb-[22px]" style={{ paddingTop: 19 }}>
+            {/* 1. Связи (layer-copy) */}
+            <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+              <img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="" className="w-5 h-5" />
+            </button>
+            {/* 2. Избранное */}
+            <button
+              onClick={() => {
+                const wasStarred = doc.starred;
+                toggleStarred(doc.id);
+                showAlert(wasStarred ? 'Документ убран из избранного' : 'Документ добавлен в избранное');
+              }}
+              className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+              title={doc.starred ? 'Убрать из избранного' : 'Добавить в избранное'}
+            >
+              {doc.starred ? (
+                <svg width="20" height="20" viewBox="0 0 16.5456 16.1406" fill="#191919" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7.40924 0.495979C7.79511 -0.165363 8.75084 -0.16529 9.13678 0.495979L11.5362 4.61024C11.6859 4.86674 11.9425 5.04363 12.2354 5.09266L15.709 5.67176C16.5381 5.80994 16.8372 6.84677 16.209 7.40516L13.6749 9.65809C13.4244 9.88088 13.3014 10.2149 13.3487 10.5468L13.9844 14.997C14.102 15.8197 13.2226 16.4184 12.5001 16.0077L8.76666 13.8856C8.46037 13.7118 8.08457 13.7116 7.77838 13.8856L4.04498 16.0077C3.32253 16.4179 2.44408 15.8195 2.56158 14.997L3.19732 10.5468C3.24461 10.2148 3.12181 9.88089 2.87115 9.65809L0.335996 7.40516C-0.291363 6.84686 0.00779379 5.81047 0.835996 5.67176L4.30963 5.09266C4.60266 5.04382 4.85899 4.86671 5.00885 4.61024L7.40924 0.495979Z" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 17.9002 16.9038" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8.15157 0.350462C8.57826 -0.116784 9.32259 -0.116857 9.74923 0.350462L9.83516 0.457884L12.5256 4.25769L17.1555 5.78406C17.8744 6.02155 18.1357 6.90494 17.6584 7.49499L14.6164 11.2538L14.9934 15.7274C15.0585 16.5031 14.3099 17.0908 13.5734 16.8485L8.94942 15.3241L4.32637 16.8485C3.5901 17.0905 2.84141 16.503 2.90645 15.7274L3.28341 11.2538L0.241413 7.49499C-0.235541 6.90484 0.0262741 6.02133 0.745319 5.78406L5.37325 4.25769L8.06563 0.457884L8.15157 0.350462ZM6.83223 5.66003C6.6982 5.84917 6.50627 5.99081 6.28633 6.06335L2.63008 7.26745L5.07051 10.2831C5.24591 10.5002 5.33117 10.7772 5.30782 11.0555L5.01583 14.5145L8.61055 13.3309L8.77852 13.2899C8.89182 13.2718 9.00799 13.2719 9.1213 13.2899L9.28926 13.3309L12.884 14.5145L12.593 11.0555C12.5696 10.7771 12.6548 10.5002 12.8303 10.2831L15.2688 7.26745L11.6135 6.06335C11.3938 5.99078 11.2025 5.84901 11.0686 5.66003L8.9504 2.66784L6.83223 5.66003Z" fill="#191919" />
+                </svg>
+              )}
+            </button>
+            {/* 3. Редактировать */}
+            <button
+              onClick={() => navigate(`/document/${id}/edit`)}
+              className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+            >
+              <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="" className="w-5 h-5" />
+            </button>
+            {/* 4. Копировать */}
+            <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+              <img src={`${import.meta.env.BASE_URL}assets/icon-trash.svg`} alt="" className="w-5 h-5" />
+            </button>
+            {/* 5. Удалить */}
+            <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+              <img src={`${import.meta.env.BASE_URL}assets/icon-arrows-rotation.svg`} alt="" className="w-5 h-5" />
+            </button>
+          </div>
           {/* Author */}
           <div className="flex items-center gap-3 py-2">
             <div className="w-10 h-10 rounded-full bg-[#e1e1e1] overflow-hidden shrink-0">
@@ -1173,8 +1175,8 @@ export default function DocumentPage() {
           <div className="flex flex-col gap-2">
             <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
             <span
-              className="inline-flex items-center justify-center self-start px-2 h-6 rounded-md text-sm font-medium leading-[18px] tracking-[0.14px] border"
-              style={{ color: statusConfig[doc.status]?.color, borderColor: statusConfig[doc.status]?.color }}
+              className="inline-flex items-center justify-center self-start px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
+              style={{ backgroundColor: statusConfig[doc.status]?.filledBg || statusConfig[doc.status]?.bgColor, color: '#fff' }}
             >
               {doc.status}
             </span>
