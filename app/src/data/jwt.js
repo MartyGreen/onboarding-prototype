@@ -1,21 +1,19 @@
 /**
- * JWT (Ed25519) утилиты для интеграции с Data Gate.
+ * JWT (Ed25519) утилиты для интеграции с Data Gate — КЛИЕНТСКАЯ ЧАСТЬ.
  *
  * Схема:
  *   1. Data Gate открывает прототип с ?token=<JWT>, подписанным приватным ключом Data Gate.
  *      Прототип верифицирует его публичным ключом Data Gate и извлекает redirect_url.
- *   2. По завершении исследования прототип формирует свой JWT (StudyCompletionClaims),
- *      подписанный приватным ключом прототипа, и редиректит на redirect_url?token=<JWT>.
+ *   2. По завершении исследования фронтенд отправляет данные на серверный API (/api/completion),
+ *      который подписывает StudyCompletionClaims приватным ключом и возвращает JWT.
+ *
+ * ⚠️  Приватный ключ прототипа НЕ хранится на фронте — он только на сервере (api/).
+ *     Здесь только публичный ключ Data Gate (не секрет) для верификации входящих токенов.
  *
  * Используется Web Crypto API (SubtleCrypto) — Ed25519.
  */
 
-// ── Ключи (PEM → raw bytes) ──
-
-/** Приватный ключ прототипа (Ed25519, PKCS#8) — для подписи исходящих токенов */
-const PROTOTYPE_PRIVATE_KEY_PEM = `-----BEGIN PRIVATE KEY-----
-MC4CAQAwBQYDK2VwBCIEIMFZijSHcFycwdUiCOSW6aOsL70O2W//Ariv7jOguutP
------END PRIVATE KEY-----`;
+// ── Публичный ключ Data Gate (не секрет) ──
 
 /** Публичный ключ Data Gate (Ed25519, SPKI) — для верификации входящих токенов */
 const DATAGATE_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
@@ -33,14 +31,6 @@ function pemToArrayBuffer(pem) {
   const buf = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) buf[i] = binary.charCodeAt(i);
   return buf.buffer;
-}
-
-/** Base64url encode (no padding) */
-function b64url(buf) {
-  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /** Base64url decode */
@@ -61,22 +51,9 @@ function uint8ToStr(buf) {
   return new TextDecoder().decode(buf);
 }
 
-// ── Import keys ──
+// ── Import key ──
 
-let _protoPrivateKey = null;
 let _dgPublicKey = null;
-
-async function getPrototypePrivateKey() {
-  if (_protoPrivateKey) return _protoPrivateKey;
-  _protoPrivateKey = await crypto.subtle.importKey(
-    'pkcs8',
-    pemToArrayBuffer(PROTOTYPE_PRIVATE_KEY_PEM),
-    { name: 'Ed25519' },
-    false,
-    ['sign']
-  );
-  return _protoPrivateKey;
-}
 
 async function getDataGatePublicKey() {
   if (_dgPublicKey) return _dgPublicKey;
@@ -90,7 +67,7 @@ async function getDataGatePublicKey() {
   return _dgPublicKey;
 }
 
-// ── JWT decode / verify / sign ──
+// ── JWT decode / verify ──
 
 /**
  * Декодирует JWT без верификации (для быстрого чтения payload).
@@ -141,42 +118,34 @@ export async function verifyDataGateJwt(token) {
   return payload;
 }
 
+// ── API client for completion JWT ──
+
 /**
- * Создаёт и подписывает JWT (StudyCompletionClaims) приватным ключом прототипа.
+ * URL серверного API для подписи JWT.
+ * В dev — локальный сервер, в prod — переменная окружения VITE_API_URL.
+ */
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+/**
+ * Запрашивает подпись StudyCompletionClaims у серверного API.
+ * Приватный ключ НИКОГДА не покидает сервер.
  *
- * @param {object} claims — { sub, study_id, status, jti, completed_at, summary }
- * @param {number} [expiresInSec=3600] — срок действия токена в секундах
+ * @param {object} claims — { sub, study_id, status, summary }
  * @returns {Promise<string>} — подписанный JWT
  */
-export async function createCompletionJwt(claims, expiresInSec = 3600) {
-  const now = Math.floor(Date.now() / 1000);
+export async function requestCompletionJwt(claims) {
+  const res = await fetch(`${API_BASE_URL}/api/completion`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(claims),
+  });
 
-  const header = {
-    alg: 'EdDSA',
-    typ: 'JWT',
-  };
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `API error: ${res.status}`);
+  }
 
-  const payload = {
-    sub: claims.sub,
-    study_id: claims.study_id,
-    status: claims.status,
-    jti: claims.jti || `${claims.sub}-${now}`,
-    completed_at: claims.completed_at || now,
-    summary: claims.summary || null,
-    iat: now,
-    exp: now + expiresInSec,
-  };
-
-  const headerB64 = b64url(strToUint8(JSON.stringify(header)));
-  const payloadB64 = b64url(strToUint8(JSON.stringify(payload)));
-
-  const signingInput = strToUint8(`${headerB64}.${payloadB64}`);
-  const key = await getPrototypePrivateKey();
-  const signature = await crypto.subtle.sign(
-    { name: 'Ed25519' },
-    key,
-    signingInput
-  );
-
-  return `${headerB64}.${payloadB64}.${b64url(signature)}`;
+  const { token } = await res.json();
+  if (!token) throw new Error('API returned empty token');
+  return token;
 }

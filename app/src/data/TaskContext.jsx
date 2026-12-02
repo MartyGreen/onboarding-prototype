@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { fbFetch, fbUpdate } from './firebase';
-import { createCompletionJwt } from './jwt';
+import { requestCompletionJwt } from './jwt';
 
 const TaskContext = createContext(null);
 
@@ -215,7 +215,7 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
         },
       };
 
-      createCompletionJwt(claims).then((jwt) => {
+      requestCompletionJwt(claims).then((jwt) => {
         console.log('[DataGate] Completion JWT generated:', jwt);
 
         // Save JWT in Firebase for admin dashboard access
