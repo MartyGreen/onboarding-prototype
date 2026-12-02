@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { fbFetch, fbUpdate } from './firebase';
+import { createCompletionJwt } from './jwt';
 
 const TaskContext = createContext(null);
 
@@ -7,7 +8,7 @@ export function useTaskContext() {
   return useContext(TaskContext);
 }
 
-export function TaskProvider({ currentUser, children }) {
+export function TaskProvider({ currentUser, dataGateSession, children }) {
   const [studyKey, setStudyKey] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
@@ -189,7 +190,56 @@ export function TaskProvider({ currentUser, children }) {
         ...(isLast ? { allTasksCompletedAt: new Date().toISOString() } : {}),
       });
     }
-  }, [allCompleted, tasks, currentTaskIndex, taskStartTime, taskProgress, currentUser, studyKey]);
+
+    // ── Data Gate integration: generate JWT & redirect ──
+    if (isLast && dataGateSession?.redirect_url) {
+      const completedCount = newProgress.filter(e => e.status === 'completed').length;
+      const skippedCount = newProgress.filter(e => e.status === 'skipped').length;
+      const totalMs = newProgress.reduce((s, e) => s + (e.durationMs || 0), 0);
+      const totalClicks = newProgress.reduce((s, e) => s + (e.clicks?.length || 0), 0);
+
+      const claims = {
+        sub: dataGateSession.sub || currentUser._firebaseKey || String(currentUser.id),
+        study_id: dataGateSession.study_id || studyKey,
+        status: skippedCount === 0 ? 'completed' : 'partial',
+        jti: `${currentUser._firebaseKey || currentUser.id}-${Date.now()}`,
+        completed_at: Math.floor(Date.now() / 1000),
+        summary: {
+          tasks_total: tasks.length,
+          tasks_completed: completedCount,
+          tasks_skipped: skippedCount,
+          total_duration_ms: totalMs,
+          total_clicks: totalClicks,
+          participant_grade: currentUser.grade || null,
+          participant_position: currentUser.position || null,
+        },
+      };
+
+      createCompletionJwt(claims).then((jwt) => {
+        console.log('[DataGate] Completion JWT generated:', jwt);
+
+        // Save JWT in Firebase for admin dashboard access
+        if (currentUser._firebaseKey && studyKey) {
+          fbUpdate(`onboarding_participants/${studyKey}/${currentUser._firebaseKey}`, {
+            completionJwt: jwt,
+          });
+        }
+
+        // Redirect to Data Gate with token in URL parameter
+        const redirectUrl = new URL(dataGateSession.redirect_url);
+        redirectUrl.searchParams.set('token', jwt);
+
+        console.log('[DataGate] Redirecting to:', redirectUrl.toString());
+
+        // Small delay to let the "all done" screen show briefly
+        setTimeout(() => {
+          window.location.href = redirectUrl.toString();
+        }, 2000);
+      }).catch((err) => {
+        console.error('[DataGate] Failed to create completion JWT:', err);
+      });
+    }
+  }, [allCompleted, tasks, currentTaskIndex, taskStartTime, taskProgress, currentUser, studyKey, dataGateSession]);
 
   // Complete current task
   const completeCurrentTask = useCallback(() => advanceTask('completed'), [advanceTask]);

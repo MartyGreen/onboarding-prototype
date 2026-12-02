@@ -1,9 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { DocumentsProvider } from './data/DocumentsContext';
 import { BiApiMethodsProvider } from './data/BiApiMethodsContext';
 import { CollectionProvider } from './data/CollectionContext';
 import { TaskProvider } from './data/TaskContext';
+import { verifyDataGateJwt, decodeJwtPayload } from './data/jwt';
 import Layout from './components/Layout';
 import DocumentListPage from './pages/DocumentListPage';
 import DocumentPage from './pages/DocumentPage';
@@ -34,15 +35,82 @@ function getStoredUser() {
   return null;
 }
 
+/**
+ * Извлекает и верифицирует JWT от Data Gate из URL-параметра ?token=...
+ * Сохраняет redirect_url и datagate claims в localStorage.
+ */
+function extractDataGateToken() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (!token) return null;
+
+    // Быстрое чтение payload (без верификации) для моментального доступа
+    const payload = decodeJwtPayload(token);
+
+    // Сохраняем данные от Data Gate
+    const dgSession = {
+      token,
+      redirect_url: payload.redirect_url || null,
+      sub: payload.sub || null,
+      study_id: payload.study_id || null,
+      receivedAt: new Date().toISOString(),
+    };
+    localStorage.setItem('datagate_session', JSON.stringify(dgSession));
+
+    // Убираем token из URL (чтобы не мешал навигации)
+    params.delete('token');
+    const cleanUrl = params.toString()
+      ? `${window.location.pathname}?${params.toString()}`
+      : window.location.pathname;
+    window.history.replaceState({}, '', cleanUrl);
+
+    return dgSession;
+  } catch (err) {
+    console.warn('[DataGate] Failed to extract token:', err);
+    return null;
+  }
+}
+
+function getStoredDataGateSession() {
+  try {
+    const raw = localStorage.getItem('datagate_session');
+    if (raw) return JSON.parse(raw);
+  } catch { /* ignore */ }
+  return null;
+}
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState(getStoredUser);
+
+  // Data Gate session: redirect_url, sub, study_id from incoming JWT
+  const [dataGateSession, setDataGateSession] = useState(getStoredDataGateSession);
+
+  // On mount: check for ?token= param from Data Gate
+  const tokenCheckedRef = useRef(false);
+  useEffect(() => {
+    if (tokenCheckedRef.current) return;
+    tokenCheckedRef.current = true;
+
+    const session = extractDataGateToken();
+    if (session) {
+      setDataGateSession(session);
+
+      // Async: verify signature (non-blocking — if invalid, log warning)
+      verifyDataGateJwt(session.token).then((payload) => {
+        console.log('[DataGate] JWT verified successfully:', payload);
+      }).catch((err) => {
+        console.warn('[DataGate] JWT verification failed:', err.message);
+      });
+    }
+  }, []);
 
   const handleRegistrationComplete = useCallback((participant) => {
     setCurrentUser(participant);
   }, []);
 
   return (
-    <TaskProvider currentUser={currentUser}>
+    <TaskProvider currentUser={currentUser} dataGateSession={dataGateSession}>
     <DocumentsProvider>
     <BiApiMethodsProvider>
     <CollectionProvider>
