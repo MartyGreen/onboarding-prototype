@@ -895,6 +895,12 @@ export default function DocumentListPage() {
                         </div>
                       )}
                     </div>
+                  {/* Divider с количеством тегов */}
+                  <div className="flex items-center gap-2 px-[20px] py-[8px]">
+                    <div className="flex-1 h-px bg-[rgba(25,25,25,0.08)]" />
+                    <span className="text-[12px] text-[var(--primitive-neutral-4)] whitespace-nowrap">Все теги · {allTags.length}</span>
+                    <div className="flex-1 h-px bg-[rgba(25,25,25,0.08)]" />
+                  </div>
                   {/* Список тегов */}
                   <div className="max-h-[280px] overflow-y-auto">
                     {filteredTags.length === 0 ? (

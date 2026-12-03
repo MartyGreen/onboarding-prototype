@@ -1117,6 +1117,12 @@ export default function DocumentListPageCompact() {
                           </div>
                         )}
                       </div>
+                      {/* Divider с количеством тегов */}
+                      <div className="flex items-center gap-2 px-[20px] py-[8px]">
+                        <div className="flex-1 h-px bg-[rgba(25,25,25,0.08)]" />
+                        <span className="text-[12px] text-[var(--primitive-neutral-4)] whitespace-nowrap">Все теги · {allTags.length}</span>
+                        <div className="flex-1 h-px bg-[rgba(25,25,25,0.08)]" />
+                      </div>
                       <div className="max-h-[280px] overflow-y-auto">
                         {filteredTags.length === 0 ? (
                           <div className="px-[10px] py-[12px] text-[14px] text-[var(--primitive-neutral-4)] text-center leading-[18px]">Ничего не найдено</div>
