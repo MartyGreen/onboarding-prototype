@@ -1128,6 +1128,8 @@ export default function DocumentListPageCompact() {
                           </div>
                         )}
                       </div>
+                      {/* Разделитель */}
+                      <div className="mx-[10px] h-px bg-[rgba(25,25,25,0.08)]" />
                       <div className="max-h-[280px] overflow-y-auto">
                         {filteredTags.length === 0 ? (
                           <div className="px-[10px] py-[12px] text-[14px] text-[var(--primitive-neutral-4)] text-center leading-[18px]">Ничего не найдено</div>
@@ -1135,7 +1137,7 @@ export default function DocumentListPageCompact() {
                           <button key={tag} onClick={() => toggleTag(tag)}
                             className="flex items-center justify-between w-full px-[20px] py-[10px] border-none cursor-pointer transition-colors text-left bg-transparent hover:bg-[rgba(25,25,25,0.04)]">
                             <span className="text-[16px] leading-[20px] tracking-[0.16px] text-[var(--primitive-primary)]">{tag}</span>
-                            <span className="text-[13px] leading-[18px] text-[var(--primitive-neutral-4)]">{tagCounts[tag] || 0}</span>
+                            <span className="inline-flex items-center justify-center min-w-[24px] h-[24px] px-[6px] rounded-full bg-[rgba(25,25,25,0.08)] text-[13px] font-medium leading-[18px] text-[var(--primitive-secondary)]">{tagCounts[tag] || 0}</span>
                           </button>
                         ))}
                       </div>
