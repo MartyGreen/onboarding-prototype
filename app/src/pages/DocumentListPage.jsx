@@ -1003,7 +1003,7 @@ export default function DocumentListPage() {
 
       {/* Table — белая карточка с горизонтальным скроллом */}
       <div style={{ display: 'grid', padding: '0 0 24px 24px' }}>
-        <div ref={tableScrollRef} className="table-scroll-container" style={{ background: '#fff', borderRadius: '12px 0 0 12px', boxShadow: '0 4px 16px rgba(0,0,0,0.05)', overflowX: 'auto', minWidth: 0 }}>
+        <div ref={tableScrollRef} className="table-scroll-container" style={{ background: '#fff', borderRadius: '12px 0 0 12px', boxShadow: '0 4px 16px rgba(0,0,0,0.05)', overflowX: 'scroll', minWidth: 0 }}>
           <div style={{ minWidth: '2097px', display: 'inline-block', marginRight: '24px' }}>
         {/* Table Header */}
         <div className="bg-white" style={{ borderRadius: '12px 0 0 0' }}>
