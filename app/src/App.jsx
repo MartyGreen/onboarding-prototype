@@ -7,6 +7,7 @@ import { TaskProvider } from './data/TaskContext';
 import { verifyDataGateJwt, decodeJwtPayload } from './data/jwt';
 import Layout from './components/Layout';
 import DocumentListPage from './pages/DocumentListPage';
+import DocumentListPageCompact from './pages/DocumentListPageCompact';
 import DocumentPage from './pages/DocumentPage';
 import NewDocumentPage from './pages/NewDocumentPage';
 import EditFieldsPage from './pages/EditFieldsPage';
@@ -118,6 +119,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Layout currentUser={currentUser} onRegistrationComplete={handleRegistrationComplete} />}>
           <Route index element={<DocumentListPage />} />
+          <Route path="documents-compact" element={<DocumentListPageCompact />} />
           <Route path="document/:id" element={<DocumentPage />} />
           <Route path="document/:id/edit-fields" element={<EditFieldsPage />} />
           <Route path="document/:id/edit" element={<NewDocumentPage />} />
