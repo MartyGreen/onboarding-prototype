@@ -537,6 +537,58 @@ export default function DocumentListPage() {
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Drag-to-scroll горизонтальный (grab & drag мышкой)
+  useEffect(() => {
+    const el = tableScrollRef.current;
+    if (!el) return;
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    const onMouseDown = (e) => {
+      // Не перехватываем клики по интерактивным элементам
+      if (e.target.closest('button, a, input, select, textarea, [role="button"]')) return;
+      isDown = true;
+      startX = e.pageX - el.offsetLeft;
+      scrollLeft = el.scrollLeft;
+      el.style.cursor = 'grabbing';
+      el.style.userSelect = 'none';
+      e.preventDefault();
+    };
+    const onMouseLeave = () => {
+      if (!isDown) return;
+      isDown = false;
+      el.style.cursor = 'grab';
+      el.style.userSelect = '';
+    };
+    const onMouseUp = () => {
+      if (!isDown) return;
+      isDown = false;
+      el.style.cursor = 'grab';
+      el.style.userSelect = '';
+    };
+    const onMouseMove = (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - el.offsetLeft;
+      const walk = (x - startX) * 1.2; // скорость drag
+      el.scrollLeft = scrollLeft - walk;
+    };
+
+    el.style.cursor = 'grab';
+    el.addEventListener('mousedown', onMouseDown);
+    el.addEventListener('mouseleave', onMouseLeave);
+    el.addEventListener('mouseup', onMouseUp);
+    el.addEventListener('mousemove', onMouseMove);
+    return () => {
+      el.style.cursor = '';
+      el.removeEventListener('mousedown', onMouseDown);
+      el.removeEventListener('mouseleave', onMouseLeave);
+      el.removeEventListener('mouseup', onMouseUp);
+      el.removeEventListener('mousemove', onMouseMove);
+    };
+  }, []);
+
   // Генерация инициалов из имени
   const getInitials = (name) => {
     const parts = name.split(' ').filter(Boolean);
@@ -951,7 +1003,7 @@ export default function DocumentListPage() {
 
       {/* Table — белая карточка с горизонтальным скроллом */}
       <div style={{ display: 'grid', padding: '0 0 24px 24px' }}>
-        <div ref={tableScrollRef} style={{ background: '#fff', borderRadius: '12px 0 0 12px', boxShadow: '0 4px 16px rgba(0,0,0,0.05)', overflowX: 'auto', minWidth: 0 }}>
+        <div ref={tableScrollRef} className="table-scroll-container" style={{ background: '#fff', borderRadius: '12px 0 0 12px', boxShadow: '0 4px 16px rgba(0,0,0,0.05)', overflowX: 'auto', minWidth: 0 }}>
           <div style={{ minWidth: '2097px', display: 'inline-block', marginRight: '24px' }}>
         {/* Table Header */}
         <div className="bg-white" style={{ borderRadius: '12px 0 0 0' }}>
