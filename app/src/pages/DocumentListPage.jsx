@@ -395,6 +395,17 @@ export default function DocumentListPage() {
     return tags.slice(0, 5);
   }, [allTags, tagSearchQuery, selectedTags]);
 
+  // Количество документов для каждого тега
+  const tagCounts = useMemo(() => {
+    const counts = {};
+    documents.forEach(d => {
+      (d.tags || []).forEach(t => {
+        counts[t] = (counts[t] || 0) + 1;
+      });
+    });
+    return counts;
+  }, [documents]);
+
   // Закрытие дропдауна БД при клике вне (учитываем portal)
   useEffect(() => {
     function handleClickOutside(e) {
@@ -895,12 +906,6 @@ export default function DocumentListPage() {
                         </div>
                       )}
                     </div>
-                  {/* Divider с количеством тегов */}
-                  <div className="flex items-center gap-2 px-[20px] py-[8px]">
-                    <div className="flex-1 h-px bg-[rgba(25,25,25,0.08)]" />
-                    <span className="text-[12px] text-[var(--primitive-neutral-4)] whitespace-nowrap">Все теги · {allTags.length}</span>
-                    <div className="flex-1 h-px bg-[rgba(25,25,25,0.08)]" />
-                  </div>
                   {/* Список тегов */}
                   <div className="max-h-[280px] overflow-y-auto">
                     {filteredTags.length === 0 ? (
@@ -910,9 +915,10 @@ export default function DocumentListPage() {
                         <button
                           key={tag}
                           onClick={() => toggleTag(tag)}
-                          className="w-full px-[20px] py-[10px] border-none cursor-pointer transition-colors text-left bg-transparent hover:bg-[rgba(25,25,25,0.04)] text-[16px] leading-[20px] tracking-[0.16px] text-[var(--primitive-primary)]"
+                          className="flex items-center justify-between w-full px-[20px] py-[10px] border-none cursor-pointer transition-colors text-left bg-transparent hover:bg-[rgba(25,25,25,0.04)]"
                         >
-                          {tag}
+                          <span className="text-[16px] leading-[20px] tracking-[0.16px] text-[var(--primitive-primary)]">{tag}</span>
+                          <span className="text-[13px] leading-[18px] text-[var(--primitive-neutral-4)]">{tagCounts[tag] || 0}</span>
                         </button>
                       ))
                     )}
