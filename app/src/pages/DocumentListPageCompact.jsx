@@ -60,7 +60,7 @@ function HighlightText({ text, highlight }) {
     <>
       {parts.map((part, i) =>
         part.toLowerCase() === highlight.toLowerCase()
-          ? <mark key={i} style={{ background: '#F5A623', color: '#ffffff', borderRadius: '2px', padding: '0 1px' }}>{part}</mark>
+          ? <mark key={i} style={{ background: '#fde68a', color: 'inherit', borderRadius: '2px', padding: '0 1px' }}>{part}</mark>
           : part
       )}
     </>
