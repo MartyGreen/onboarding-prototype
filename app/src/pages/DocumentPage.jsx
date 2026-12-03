@@ -413,7 +413,7 @@ export default function DocumentPage() {
 
           {activeTab === 'description' && (<>
           {/* Description Card */}
-          <div className="py-8">
+          <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 py-8">
             <div className="flex items-center justify-between mb-4">
               <h3 className="ts-500-l m-0" style={{ color: 'var(--primitive-primary)' }}>
                 Описание документа
@@ -436,7 +436,7 @@ export default function DocumentPage() {
           </div>
 
           {/* Fields Table Card */}
-          <div className="pt-8 pb-10">
+          <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-8 pb-10">
             <div className="flex items-center justify-between mb-5">
               <h3 className="ts-500-l m-0" style={{ color: 'var(--primitive-primary)' }}>
                 Описание полей
@@ -1092,7 +1092,7 @@ export default function DocumentPage() {
         </div>
 
         {/* Right Column */}
-        <div className="w-[280px] shrink-0 flex flex-col gap-4 pb-6 sticky top-0 self-start max-h-screen overflow-y-auto">
+        <div className="w-[280px] shrink-0 flex flex-col gap-4 pb-6 sticky top-0 self-start max-h-screen overflow-y-auto bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-6 pt-6">
           {/* Action buttons */}
           <div className="flex items-center gap-2 justify-end mb-[22px]" style={{ paddingTop: 19 }}>
             {/* 1. Связи (layer-copy) */}
