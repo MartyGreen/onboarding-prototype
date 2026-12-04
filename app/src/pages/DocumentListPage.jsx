@@ -533,16 +533,17 @@ export default function DocumentListPage() {
       setTableScrolledRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
     // Hint: стартуем чуть сдвинутыми вправо, чтобы показать наличие скролла
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (el.scrollWidth > el.clientWidth) {
-          el.scrollLeft = 70;
-        }
-        onScroll();
-      });
-    });
-    return () => el.removeEventListener('scroll', onScroll);
+    const hintTimer = setTimeout(() => {
+      if (el.scrollWidth > el.clientWidth && el.scrollLeft === 0) {
+        el.scrollTo({ left: 80, behavior: 'smooth' });
+      }
+    }, 400);
+    return () => {
+      clearTimeout(hintTimer);
+      el.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   // Drag-to-scroll горизонтальный (grab & drag мышкой)
