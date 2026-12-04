@@ -537,12 +537,20 @@ export default function DocumentListPage() {
     // Hint: стартуем сдвинутыми, потом плавно доезжаем до начала — показываем наличие скролла
     const hintTimer = setTimeout(() => {
       if (el.scrollWidth > el.clientWidth) {
-        el.scrollLeft = 150;
-        requestAnimationFrame(() => {
-          el.scrollTo({ left: 0, behavior: 'smooth' });
-        });
+        const from = 60;
+        const duration = 800;
+        el.scrollLeft = from;
+        const start = performance.now();
+        const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+        const animate = (now) => {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          el.scrollLeft = from * (1 - easeOut(progress));
+          if (progress < 1) requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
       }
-    }, 300);
+    }, 400);
     return () => {
       clearTimeout(hintTimer);
       el.removeEventListener('scroll', onScroll);
