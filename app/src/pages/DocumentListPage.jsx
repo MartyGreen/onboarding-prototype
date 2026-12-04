@@ -544,11 +544,13 @@ export default function DocumentListPage() {
     let isDown = false;
     let startX = 0;
     let scrollLeft = 0;
+    let hasDragged = false;
 
     const onMouseDown = (e) => {
       // Не перехватываем клики по интерактивным элементам
       if (e.target.closest('button, a, input, select, textarea, [role="button"]')) return;
       isDown = true;
+      hasDragged = false;
       startX = e.pageX - el.offsetLeft;
       scrollLeft = el.scrollLeft;
       el.style.cursor = 'grabbing';
@@ -571,8 +573,17 @@ export default function DocumentListPage() {
       if (!isDown) return;
       e.preventDefault();
       const x = e.pageX - el.offsetLeft;
-      const walk = (x - startX) * 1.2; // скорость drag
+      const delta = x - startX;
+      if (Math.abs(delta) > 3) hasDragged = true;
+      const walk = delta * 1.2; // скорость drag
       el.scrollLeft = scrollLeft - walk;
+    };
+    const onClickCapture = (e) => {
+      if (hasDragged) {
+        e.stopPropagation();
+        e.preventDefault();
+        hasDragged = false;
+      }
     };
 
     el.style.cursor = 'grab';
@@ -580,12 +591,14 @@ export default function DocumentListPage() {
     el.addEventListener('mouseleave', onMouseLeave);
     el.addEventListener('mouseup', onMouseUp);
     el.addEventListener('mousemove', onMouseMove);
+    el.addEventListener('click', onClickCapture, true);
     return () => {
       el.style.cursor = '';
       el.removeEventListener('mousedown', onMouseDown);
       el.removeEventListener('mouseleave', onMouseLeave);
       el.removeEventListener('mouseup', onMouseUp);
       el.removeEventListener('mousemove', onMouseMove);
+      el.removeEventListener('click', onClickCapture, true);
     };
   }, []);
 
