@@ -534,11 +534,14 @@ export default function DocumentListPage() {
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     // Hint: стартуем чуть сдвинутыми вправо, чтобы показать наличие скролла
-    const hasOverflow = el.scrollWidth > el.clientWidth;
-    if (hasOverflow) {
-      el.scrollLeft = 70;
-    }
-    onScroll();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (el.scrollWidth > el.clientWidth) {
+          el.scrollLeft = 70;
+        }
+        onScroll();
+      });
+    });
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
