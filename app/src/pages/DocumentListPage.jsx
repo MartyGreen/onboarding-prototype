@@ -534,12 +534,15 @@ export default function DocumentListPage() {
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    // Hint: плавно доезжаем вправо, показывая наличие горизонтального скролла
+    // Hint: стартуем сдвинутыми, потом плавно доезжаем до начала — показываем наличие скролла
     const hintTimer = setTimeout(() => {
-      if (el.scrollWidth > el.clientWidth && el.scrollLeft === 0) {
-        el.scrollTo({ left: 150, behavior: 'smooth' });
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = 150;
+        requestAnimationFrame(() => {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+        });
       }
-    }, 600);
+    }, 300);
     return () => {
       clearTimeout(hintTimer);
       el.removeEventListener('scroll', onScroll);
