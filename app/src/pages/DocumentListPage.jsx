@@ -533,7 +533,12 @@ export default function DocumentListPage() {
       setTableScrolledRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
-    onScroll(); // initial check
+    // Hint: стартуем чуть сдвинутыми вправо, чтобы показать наличие скролла
+    const hasOverflow = el.scrollWidth > el.clientWidth;
+    if (hasOverflow) {
+      el.scrollLeft = 70;
+    }
+    onScroll();
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
