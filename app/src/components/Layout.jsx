@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import { AlertProvider } from './SuccessAlert';
 import ReleaseModal from './ReleaseModal';
@@ -19,6 +19,17 @@ export default function Layout({ currentUser, onRegistrationComplete }) {
   const [releaseOpen, setReleaseOpen] = useState(false);
   const [researchStep, setResearchStep] = useState(null); // null | 'welcome' | 'registration'
   const [hasActiveStudy, setHasActiveStudy] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Direct link: /welcome → show registration modal immediately
+  const isWelcomeRoute = location.pathname === '/welcome';
+
+  useEffect(() => {
+    if (isWelcomeRoute && researchStep !== 'registration') {
+      setResearchStep('registration');
+    }
+  }, [isWelcomeRoute]);
 
   // Check whether any study is active in Firebase; returns boolean
   const checkActiveStudy = useCallback(async () => {
@@ -62,6 +73,10 @@ export default function Layout({ currentUser, onRegistrationComplete }) {
   const handleRegistrationDone = (participant) => {
     setResearchStep(null);
     onRegistrationComplete(participant);
+    // If came via /welcome direct link, navigate to main page
+    if (isWelcomeRoute) {
+      navigate('/');
+    }
   };
 
   return (

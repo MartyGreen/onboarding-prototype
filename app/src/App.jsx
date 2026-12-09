@@ -119,6 +119,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Layout currentUser={currentUser} onRegistrationComplete={handleRegistrationComplete} />}>
           <Route index element={<DocumentListPage />} />
+          <Route path="welcome" element={<DocumentListPage />} />
           <Route path="documents-compact" element={<DocumentListPageCompact />} />
           <Route path="document/:id" element={<DocumentPage />} />
           <Route path="document/:id/edit-fields" element={<EditFieldsPage />} />
