@@ -99,21 +99,35 @@ export default function UploadsPage() {
   const [activeTab, setActiveTab] = useState('duty');
   const [cardOrder, setCardOrder] = useState(['methods', 'uploads', 'requests']);
   const [dragIdx, setDragIdx] = useState(null);
-  const [overIdx, setOverIdx] = useState(null);
+  const [dropIndicator, setDropIndicator] = useState(null); // { idx, side: 'left'|'right' }
   const topMethods = useMemo(() => methods.slice(0, 5), [methods]);
 
-  const handleDragStart = (idx) => setDragIdx(idx);
-  const handleDragOver = (e, idx) => { e.preventDefault(); setOverIdx(idx); };
+  const handleDragStart = (e, idx) => {
+    setDragIdx(idx);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  const handleDragOver = (e, idx) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragIdx == null || dragIdx === idx) { setDropIndicator(null); return; }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const midX = rect.left + rect.width / 2;
+    const side = e.clientX < midX ? 'left' : 'right';
+    setDropIndicator({ idx, side });
+  };
   const handleDrop = (idx) => {
-    if (dragIdx == null || dragIdx === idx) { setDragIdx(null); setOverIdx(null); return; }
+    if (dragIdx == null || dragIdx === idx) { setDragIdx(null); setDropIndicator(null); return; }
+    const side = dropIndicator?.side || 'right';
     const next = [...cardOrder];
     const [moved] = next.splice(dragIdx, 1);
-    next.splice(idx, 0, moved);
+    let targetIdx = idx > dragIdx ? idx - 1 : idx;
+    if (side === 'right') targetIdx += 1;
+    next.splice(targetIdx, 0, moved);
     setCardOrder(next);
     setDragIdx(null);
-    setOverIdx(null);
+    setDropIndicator(null);
   };
-  const handleDragEnd = () => { setDragIdx(null); setOverIdx(null); };
+  const handleDragEnd = () => { setDragIdx(null); setDropIndicator(null); };
 
   return (
     <div className="flex-1 flex flex-col pt-5 px-6 pb-5 overflow-hidden bg-[#f9f9f9]">
@@ -157,7 +171,7 @@ export default function UploadsPage() {
       <div className="flex-1 flex gap-4 mt-6 overflow-hidden">
         {activeTab === 'duty' && (
           <DutyDashboard topMethods={topMethods} navigate={navigate}
-            cardOrder={cardOrder} dragIdx={dragIdx} overIdx={overIdx}
+            cardOrder={cardOrder} dragIdx={dragIdx} dropIndicator={dropIndicator}
             onDragStart={handleDragStart} onDragOver={handleDragOver}
             onDrop={handleDrop} onDragEnd={handleDragEnd} />
         )}
@@ -196,29 +210,50 @@ function DutyCard({ duty }) {
 }
 
 
-function DutyDashboard({ topMethods, navigate, cardOrder, dragIdx, overIdx, onDragStart, onDragOver, onDrop, onDragEnd }) {
+function DutyDashboard({ topMethods, navigate, cardOrder, dragIdx, dropIndicator, onDragStart, onDragOver, onDrop, onDragEnd }) {
   const cardMap = {
     methods: <MethodsCard topMethods={topMethods} navigate={navigate} />,
     uploads: <UploadsCard />,
     requests: <RequestsCard />,
   };
+
+  const DropLine = () => (
+    <div className="flex flex-col items-center justify-center self-stretch py-4 shrink-0" style={{ width: 20 }}>
+      <div className="w-3 h-3 rounded-full bg-[#835de1]" />
+      <div className="flex-1 w-[3px] bg-[#835de1] rounded-full" />
+      <div className="w-3 h-3 rounded-full bg-[#835de1]" />
+    </div>
+  );
+
   return (
     <>
-      {cardOrder.map((key, idx) => (
-        <div key={key}
-          draggable
-          onDragStart={() => onDragStart(idx)}
-          onDragOver={(e) => onDragOver(e, idx)}
-          onDrop={() => onDrop(idx)}
-          onDragEnd={onDragEnd}
-          className={`flex flex-col bg-white rounded-xl shadow-[0px_4px_16px_rgba(0,0,0,0.05)] overflow-hidden min-w-0 transition-all duration-200 ${
-            dragIdx === idx ? 'opacity-40 scale-[0.97]' : ''
-          } ${overIdx === idx && dragIdx !== idx ? 'ring-2 ring-[#835de1] ring-offset-2' : ''}`}
-          style={{ flex: key === 'requests' ? '0 0 auto' : '1 1 0%', maxWidth: key === 'requests' ? 362 : 555 }}
-        >
-          {cardMap[key]}
-        </div>
-      ))}
+      {cardOrder.map((key, idx) => {
+        const isDragging = dragIdx === idx;
+        const showLineBefore = dropIndicator && dropIndicator.idx === idx && dropIndicator.side === 'left' && dragIdx !== idx;
+        const showLineAfter = dropIndicator && dropIndicator.idx === idx && dropIndicator.side === 'right' && dragIdx !== idx;
+        return (
+          <React.Fragment key={key}>
+            {showLineBefore && <DropLine />}
+            <div
+              draggable
+              onDragStart={(e) => onDragStart(e, idx)}
+              onDragOver={(e) => onDragOver(e, idx)}
+              onDrop={() => onDrop(idx)}
+              onDragEnd={onDragEnd}
+              onDragLeave={() => {}}
+              className={`flex flex-col rounded-xl overflow-hidden min-w-0 transition-all duration-200 ${
+                isDragging
+                  ? 'opacity-30 scale-[0.97] border-2 border-dashed border-[#c4b5e3] bg-[#f5f0ff] shadow-none'
+                  : 'bg-white shadow-[0px_4px_16px_rgba(0,0,0,0.05)]'
+              }`}
+              style={{ flex: key === 'requests' ? '0 0 auto' : '1 1 0%', maxWidth: key === 'requests' ? 362 : 555 }}
+            >
+              {!isDragging && cardMap[key]}
+            </div>
+            {showLineAfter && <DropLine />}
+          </React.Fragment>
+        );
+      })}
     </>
   );
 }
