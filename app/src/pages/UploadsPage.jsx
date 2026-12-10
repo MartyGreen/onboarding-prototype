@@ -97,7 +97,23 @@ export default function UploadsPage() {
   const navigate = useNavigate();
   const { methods } = useBiApiMethods();
   const [activeTab, setActiveTab] = useState('duty');
+  const [cardOrder, setCardOrder] = useState(['methods', 'uploads', 'requests']);
+  const [dragIdx, setDragIdx] = useState(null);
+  const [overIdx, setOverIdx] = useState(null);
   const topMethods = useMemo(() => methods.slice(0, 5), [methods]);
+
+  const handleDragStart = (idx) => setDragIdx(idx);
+  const handleDragOver = (e, idx) => { e.preventDefault(); setOverIdx(idx); };
+  const handleDrop = (idx) => {
+    if (dragIdx == null || dragIdx === idx) { setDragIdx(null); setOverIdx(null); return; }
+    const next = [...cardOrder];
+    const [moved] = next.splice(dragIdx, 1);
+    next.splice(idx, 0, moved);
+    setCardOrder(next);
+    setDragIdx(null);
+    setOverIdx(null);
+  };
+  const handleDragEnd = () => { setDragIdx(null); setOverIdx(null); };
 
   return (
     <div className="flex-1 flex flex-col pt-5 px-6 pb-5 overflow-hidden bg-[#f9f9f9]">
@@ -140,7 +156,10 @@ export default function UploadsPage() {
       {/* Content */}
       <div className="flex-1 flex gap-4 mt-6 overflow-hidden">
         {activeTab === 'duty' && (
-          <DutyDashboard topMethods={topMethods} navigate={navigate} />
+          <DutyDashboard topMethods={topMethods} navigate={navigate}
+            cardOrder={cardOrder} dragIdx={dragIdx} overIdx={overIdx}
+            onDragStart={handleDragStart} onDragOver={handleDragOver}
+            onDrop={handleDrop} onDragEnd={handleDragEnd} />
         )}
         {activeTab === 'uploads' && <UploadsTable />}
         {activeTab === 'calculations' && <CalculationsTable />}
@@ -177,45 +196,68 @@ function DutyCard({ duty }) {
 }
 
 
-function DutyDashboard({ topMethods, navigate }) {
+function DutyDashboard({ topMethods, navigate, cardOrder, dragIdx, overIdx, onDragStart, onDragOver, onDrop, onDragEnd }) {
+  const cardMap = {
+    methods: <MethodsCard topMethods={topMethods} navigate={navigate} />,
+    uploads: <UploadsCard />,
+    requests: <RequestsCard />,
+  };
   return (
     <>
-      <div className="flex flex-col bg-white rounded-xl shadow-[0px_4px_16px_rgba(0,0,0,0.05)] overflow-hidden min-w-0" style={{ flex: '1 1 0%', maxWidth: 555 }}>
-        <div className="flex items-center px-3.5 py-2 gap-2.5">
-          <LinesVerticalIcon />
-          <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Методы API</span>
-          <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
+      {cardOrder.map((key, idx) => (
+        <div key={key}
+          draggable
+          onDragStart={() => onDragStart(idx)}
+          onDragOver={(e) => onDragOver(e, idx)}
+          onDrop={() => onDrop(idx)}
+          onDragEnd={onDragEnd}
+          className={`flex flex-col bg-white rounded-xl shadow-[0px_4px_16px_rgba(0,0,0,0.05)] overflow-hidden min-w-0 transition-all duration-200 ${
+            dragIdx === idx ? 'opacity-40 scale-[0.97]' : ''
+          } ${overIdx === idx && dragIdx !== idx ? 'ring-2 ring-[#835de1] ring-offset-2' : ''}`}
+          style={{ flex: key === 'requests' ? '0 0 auto' : '1 1 0%', maxWidth: key === 'requests' ? 362 : 555 }}
+        >
+          {cardMap[key]}
         </div>
-        <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-        <div className="flex-1 overflow-y-auto">
-          {topMethods.map((m) => {
-            const st = methodStatusStyles[m.status] || methodStatusStyles['На проверке'];
-            return (
-              <div key={m.id} onClick={() => navigate(`/api/${m.id}`)}
-                className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
-                <div className="w-10 h-10 shrink-0 relative">
-                  <svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 0C33.6364 0 40 6.36364 40 20C40 33.6364 33.6364 40 20 40C6.36364 40 0 33.6364 0 20C0 6.36364 6.36364 0 20 0Z" fill={m.avatarColor}/></svg>
-                  <CheckCircleIcon />
-                </div>
-                <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-                  <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{m.name}</span>
-                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{m.description}</span>
-                </div>
-                <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
-                  style={{ color: st.color, borderColor: st.borderColor }}>{m.status}</span>
-              </div>);
-          })}
-        </div>
-      </div>
-      <UploadsCard />
-      <RequestsCard />
+      ))}
     </>
   );
 }
+function MethodsCard({ topMethods, navigate }) {
+  return (
+    <>
+      <div className="flex items-center px-3.5 py-2 gap-2.5 cursor-grab active:cursor-grabbing">
+        <LinesVerticalIcon />
+        <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Методы API</span>
+        <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
+      </div>
+      <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+      <div className="flex-1 overflow-y-auto">
+        {topMethods.map((m) => {
+          const st = methodStatusStyles[m.status] || methodStatusStyles['На проверке'];
+          return (
+            <div key={m.id} onClick={() => navigate(`/api/${m.id}`)}
+              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
+              <div className="w-10 h-10 shrink-0 relative">
+                <svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 0C33.6364 0 40 6.36364 40 20C40 33.6364 33.6364 40 20 40C6.36364 40 0 33.6364 0 20C0 6.36364 6.36364 0 20 0Z" fill={m.avatarColor}/></svg>
+                <CheckCircleIcon />
+              </div>
+              <div className="flex-1 flex flex-col gap-0.5 min-w-0">
+                <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{m.name}</span>
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{m.description}</span>
+              </div>
+              <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
+                style={{ color: st.color, borderColor: st.borderColor }}>{m.status}</span>
+            </div>);
+        })}
+      </div>
+    </>
+  );
+}
+
 function UploadsCard() {
   return (
-    <div className="flex flex-col bg-white rounded-xl shadow-[0px_4px_16px_rgba(0,0,0,0.05)] overflow-hidden min-w-0" style={{ flex: '1 1 0%', maxWidth: 555 }}>
-      <div className="flex items-center px-3.5 py-2 gap-2.5">
+    <>
+      <div className="flex items-center px-3.5 py-2 gap-2.5 cursor-grab active:cursor-grabbing">
         <LinesVerticalIcon />
         <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Загрузки</span>
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
@@ -238,14 +280,14 @@ function UploadsCard() {
             </div>);
         })}
       </div>
-    </div>
+    </>
   );
 }
 
 function RequestsCard() {
   return (
-    <div className="flex flex-col bg-white rounded-xl shadow-[0px_4px_16px_rgba(0,0,0,0.05)] overflow-hidden min-w-0" style={{ flex: '1 1 0%', maxWidth: 362 }}>
-      <div className="flex items-center px-3.5 py-2 gap-2.5">
+    <>
+      <div className="flex items-center px-3.5 py-2 gap-2.5 cursor-grab active:cursor-grabbing">
         <LinesVerticalIcon />
         <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Заявки</span>
       </div>
@@ -253,7 +295,7 @@ function RequestsCard() {
       <div className="flex-1 flex items-center justify-center px-5 py-6">
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] text-center">Сейчас активных заявок нет</span>
       </div>
-    </div>
+    </>
   );
 }
 
