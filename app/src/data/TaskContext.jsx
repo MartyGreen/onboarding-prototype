@@ -203,7 +203,7 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
         sub: dataGateSession.sub || currentUser._firebaseKey || String(currentUser.id),
         study_id: dataGateSession.study_id || studyKey,
         status: skippedCount === 0 ? 'completed' : 'partial',
-        jti: `${currentUser._firebaseKey || currentUser.id}-${Date.now()}`,
+        jti: crypto.randomUUID(),
         completed_at: Math.floor(Date.now() / 1000),
         summary: {
           tasks_total: tasks.length,
@@ -259,7 +259,7 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
       sub: dataGateSession.sub || currentUser._firebaseKey || String(currentUser.id),
       study_id: dataGateSession.study_id || studyKey,
       status: skippedCount === 0 ? 'completed' : 'partial',
-      jti: `${currentUser._firebaseKey || currentUser.id}-${Date.now()}`,
+      jti: crypto.randomUUID(),
       completed_at: Math.floor(Date.now() / 1000),
       summary: {
         tasks_total: tasks.length || progress.length,
