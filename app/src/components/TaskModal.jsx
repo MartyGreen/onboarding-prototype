@@ -8,8 +8,16 @@ export default function TaskModal() {
   // Show the "all done" overlay only once — right after finishing.
   // If tasks were already completed in a previous session (stored in localStorage),
   // treat the overlay as already dismissed so it never re-appears on reload.
+  // EXCEPT when Data Gate redirect is pending — always show the redirect button.
   const [completedDismissed, setCompletedDismissed] = useState(() => {
     try {
+      // If we have a Data Gate session, always show the modal (user needs the redirect button)
+      const dg = localStorage.getItem('datagate_session');
+      if (dg) {
+        const dgData = JSON.parse(dg);
+        if (dgData?.redirect_url) return false; // Never auto-dismiss with Data Gate
+      }
+
       if (localStorage.getItem('onboarding_completed_dismissed') === 'true') return true;
       // If user data already says "all done" at mount time, it's a reload — skip overlay
       const raw = localStorage.getItem('onboarding_current_user');
@@ -42,6 +50,17 @@ export default function TaskModal() {
     const skippedCount = ctx.taskProgress.filter(p => p.status === 'skipped').length;
     const hasDataGateRedirect = !!ctx.dataGateRedirectUrl;
 
+    // Check if Data Gate session exists but redirect URL hasn't been generated yet (async)
+    let dgSessionExists = false;
+    try {
+      const dg = localStorage.getItem('datagate_session');
+      if (dg) {
+        const dgData = JSON.parse(dg);
+        dgSessionExists = !!dgData?.redirect_url;
+      }
+    } catch { /* ignore */ }
+    const waitingForRedirect = dgSessionExists && !hasDataGateRedirect;
+
     return (
       <div className="task-overlay">
         <div className="task-modal">
@@ -54,7 +73,11 @@ export default function TaskModal() {
             Выполнено: {completedCount} из {ctx.totalTasks}
             {skippedCount > 0 && <> · Пропущено: {skippedCount}</>}
           </div>
-          {hasDataGateRedirect ? (
+          {waitingForRedirect ? (
+            <button className="task-modal-done-btn" disabled style={{ opacity: 0.6 }}>
+              Подготовка…
+            </button>
+          ) : hasDataGateRedirect ? (
             <button className="task-modal-done-btn" onClick={() => {
               window.location.href = ctx.dataGateRedirectUrl;
             }}>

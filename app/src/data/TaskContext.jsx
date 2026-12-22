@@ -243,6 +243,48 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
     }
   }, [allCompleted, tasks, currentTaskIndex, taskStartTime, taskProgress, currentUser, studyKey, dataGateSession]);
 
+  // ── If study was already completed AND we have a Data Gate session, re-generate redirect URL ──
+  useEffect(() => {
+    if (!allCompleted || !dataGateSession?.redirect_url || dataGateRedirectUrl) return;
+    if (!currentUser) return;
+
+    // Re-generate completion JWT for the redirect button
+    const progress = currentUser.taskProgress || taskProgress;
+    const completedCount = progress.filter(e => e.status === 'completed').length;
+    const skippedCount = progress.filter(e => e.status === 'skipped').length;
+    const totalMs = progress.reduce((s, e) => s + (e.durationMs || 0), 0);
+    const totalClicks = progress.reduce((s, e) => s + (e.clicks?.length || 0), 0);
+
+    const claims = {
+      sub: dataGateSession.sub || currentUser._firebaseKey || String(currentUser.id),
+      study_id: dataGateSession.study_id || studyKey,
+      status: skippedCount === 0 ? 'completed' : 'partial',
+      jti: `${currentUser._firebaseKey || currentUser.id}-${Date.now()}`,
+      completed_at: Math.floor(Date.now() / 1000),
+      summary: {
+        tasks_total: tasks.length || progress.length,
+        tasks_completed: completedCount,
+        tasks_skipped: skippedCount,
+        total_duration_ms: totalMs,
+        total_clicks: totalClicks,
+        participant_grade: currentUser.grade || null,
+        participant_position: currentUser.position || null,
+      },
+    };
+
+    requestCompletionJwt(claims).then((jwt) => {
+      console.log('[DataGate] Re-generated completion JWT for redirect button');
+      const redirectUrl = new URL(dataGateSession.redirect_url);
+      redirectUrl.searchParams.set('token', jwt);
+      if (dataGateSession.state) {
+        redirectUrl.searchParams.set('state', dataGateSession.state);
+      }
+      setDataGateRedirectUrl(redirectUrl.toString());
+    }).catch((err) => {
+      console.error('[DataGate] Failed to re-generate completion JWT:', err);
+    });
+  }, [allCompleted, dataGateSession, dataGateRedirectUrl, currentUser, studyKey, tasks, taskProgress]);
+
   // Complete current task
   const completeCurrentTask = useCallback(() => advanceTask('completed'), [advanceTask]);
 
