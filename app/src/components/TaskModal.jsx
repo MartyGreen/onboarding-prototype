@@ -61,9 +61,14 @@ export default function TaskModal() {
     } catch { /* ignore */ }
     const waitingForRedirect = dgSessionExists && !hasDataGateRedirect;
 
+    const handleDismiss = () => {
+      setCompletedDismissed(true);
+      try { localStorage.setItem('onboarding_completed_dismissed', 'true'); } catch { /* ignore */ }
+    };
+
     return (
-      <div className="task-overlay">
-        <div className="task-modal">
+      <div className="task-overlay" onClick={handleDismiss}>
+        <div className="task-modal" onClick={(e) => e.stopPropagation()}>
           <div className="task-modal-icon">🎉</div>
           <div className="task-modal-title">Все задания пройдены!</div>
           <div className="task-modal-desc">
@@ -84,10 +89,7 @@ export default function TaskModal() {
               Вернуться в Data Gate
             </button>
           ) : (
-            <button className="task-modal-done-btn" onClick={() => {
-              setCompletedDismissed(true);
-              try { localStorage.setItem('onboarding_completed_dismissed', 'true'); } catch { /* ignore */ }
-            }}>
+            <button className="task-modal-done-btn" onClick={handleDismiss}>
               Закрыть
             </button>
           )}
