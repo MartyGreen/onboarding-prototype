@@ -40,6 +40,7 @@ export default function TaskModal() {
 
     const completedCount = ctx.taskProgress.filter(p => p.status === 'completed').length;
     const skippedCount = ctx.taskProgress.filter(p => p.status === 'skipped').length;
+    const hasDataGateRedirect = !!ctx.dataGateRedirectUrl;
 
     return (
       <div className="task-overlay">
@@ -53,12 +54,20 @@ export default function TaskModal() {
             Выполнено: {completedCount} из {ctx.totalTasks}
             {skippedCount > 0 && <> · Пропущено: {skippedCount}</>}
           </div>
-          <button className="task-modal-done-btn" onClick={() => {
-            setCompletedDismissed(true);
-            try { localStorage.setItem('onboarding_completed_dismissed', 'true'); } catch { /* ignore */ }
-          }}>
-            Закрыть
-          </button>
+          {hasDataGateRedirect ? (
+            <button className="task-modal-done-btn" onClick={() => {
+              window.location.href = ctx.dataGateRedirectUrl;
+            }}>
+              Вернуться в Data Gate
+            </button>
+          ) : (
+            <button className="task-modal-done-btn" onClick={() => {
+              setCompletedDismissed(true);
+              try { localStorage.setItem('onboarding_completed_dismissed', 'true'); } catch { /* ignore */ }
+            }}>
+              Закрыть
+            </button>
+          )}
         </div>
       </div>
     );

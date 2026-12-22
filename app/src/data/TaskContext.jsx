@@ -16,6 +16,7 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
   const [allCompleted, setAllCompleted] = useState(false);
   const [taskStartTime, setTaskStartTime] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [dataGateRedirectUrl, setDataGateRedirectUrl] = useState(null);
 
   // Load active study + tasks on mount
   useEffect(() => {
@@ -225,20 +226,17 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
           });
         }
 
-        // Redirect to Data Gate with token in URL parameter
+        // Build redirect URL with token + state
         const redirectUrl = new URL(dataGateSession.redirect_url);
         redirectUrl.searchParams.set('token', jwt);
-        // Прокидываем state обратно (Data Gate использует для идентификации сессии)
         if (dataGateSession.state) {
           redirectUrl.searchParams.set('state', dataGateSession.state);
         }
 
-        console.log('[DataGate] Redirecting to:', redirectUrl.toString());
+        console.log('[DataGate] Redirect URL ready:', redirectUrl.toString());
 
-        // Small delay to let the "all done" screen show briefly
-        setTimeout(() => {
-          window.location.href = redirectUrl.toString();
-        }, 2000);
+        // Сохраняем URL для кнопки в модалке (не делаем автоматический редирект)
+        setDataGateRedirectUrl(redirectUrl.toString());
       }).catch((err) => {
         console.error('[DataGate] Failed to create completion JWT:', err);
       });
@@ -267,6 +265,7 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
         skipCurrentTask,
         addComment,
         loading,
+        dataGateRedirectUrl,
       }}
     >
       {children}
