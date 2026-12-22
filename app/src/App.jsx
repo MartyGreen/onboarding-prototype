@@ -59,6 +59,7 @@ function extractDataGateToken() {
       redirect_url: payload.redirect_url || null,
       sub: payload.sub || null,
       study_id: payload.study_id || null,
+      jti: payload.jti || null,
       state, // ← state от Data Gate, нужно прокинуть обратно при редиректе
       receivedAt: new Date().toISOString(),
     };
