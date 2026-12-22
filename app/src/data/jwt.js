@@ -161,7 +161,7 @@ async function getPrototypePrivateKey() {
 export async function requestCompletionJwt(claims) {
   const key = await getPrototypePrivateKey();
 
-  const header = { alg: 'EdDSA', typ: 'JWT' };
+  const header = { alg: 'Ed25519', typ: 'JWT' };
   const now = Math.floor(Date.now() / 1000);
 
   const payload = {
