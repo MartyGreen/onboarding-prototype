@@ -228,6 +228,10 @@ export function TaskProvider({ currentUser, dataGateSession, children }) {
         // Redirect to Data Gate with token in URL parameter
         const redirectUrl = new URL(dataGateSession.redirect_url);
         redirectUrl.searchParams.set('token', jwt);
+        // Прокидываем state обратно (Data Gate использует для идентификации сессии)
+        if (dataGateSession.state) {
+          redirectUrl.searchParams.set('state', dataGateSession.state);
+        }
 
         console.log('[DataGate] Redirecting to:', redirectUrl.toString());
 

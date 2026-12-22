@@ -50,18 +50,23 @@ function extractDataGateToken() {
     // Быстрое чтение payload (без верификации) для моментального доступа
     const payload = decodeJwtPayload(token);
 
+    // Сохраняем state из URL-параметра (Data Gate передаёт его для идентификации сессии)
+    const state = params.get('state') || null;
+
     // Сохраняем данные от Data Gate
     const dgSession = {
       token,
       redirect_url: payload.redirect_url || null,
       sub: payload.sub || null,
       study_id: payload.study_id || null,
+      state, // ← state от Data Gate, нужно прокинуть обратно при редиректе
       receivedAt: new Date().toISOString(),
     };
     localStorage.setItem('datagate_session', JSON.stringify(dgSession));
 
-    // Убираем token из URL (чтобы не мешал навигации)
+    // Убираем token и state из URL (чтобы не мешали навигации)
     params.delete('token');
+    params.delete('state');
     const cleanUrl = params.toString()
       ? `${window.location.pathname}?${params.toString()}`
       : window.location.pathname;
