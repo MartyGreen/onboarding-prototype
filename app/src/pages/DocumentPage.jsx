@@ -699,10 +699,10 @@ export default function DocumentPage() {
                               e.target.style.height = e.target.scrollHeight + 'px';
                             }}
                             onKeyDown={(e) => {
-                              if (e.key === 'Enter' && !e.shiftKey && e.target.value.trim()) {
+                              if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault();
                                 const newFields = [...doc.fields];
-                                newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() };
+                                newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() || '—' };
                                 updateDocument(doc.id, { fields: newFields });
                                 setInlineEditIndex(null);
                               }
@@ -711,11 +711,10 @@ export default function DocumentPage() {
                               }
                             }}
                             onBlur={(e) => {
-                              if (e.target.value.trim()) {
-                                const newFields = [...doc.fields];
-                                newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() };
-                                updateDocument(doc.id, { fields: newFields });
-                              }
+                              const val = e.target.value.trim();
+                              const newFields = [...doc.fields];
+                              newFields[realIndex] = { ...newFields[realIndex], description: val || '—' };
+                              updateDocument(doc.id, { fields: newFields });
                               setInlineEditIndex(null);
                             }}
                           />
