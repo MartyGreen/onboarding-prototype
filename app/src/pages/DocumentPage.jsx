@@ -172,6 +172,7 @@ export default function DocumentPage() {
   const [openMissingMenuIndex, setOpenMissingMenuIndex] = useState(null); // для missing fields
   const [editFieldIndex, setEditFieldIndex] = useState(null); // индекс поля для редактирования
   const [inlineEditIndex, setInlineEditIndex] = useState(null); // индекс поля для inline-редактирования в таблице
+  const [suggestedDescriptions, setSuggestedDescriptions] = useState({}); // { [realIndex]: "предложение" }
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'dependencies'
   const [addTagModalOpen, setAddTagModalOpen] = useState(false);
   const [tagSearch, setTagSearch] = useState('');
@@ -486,14 +487,13 @@ export default function DocumentPage() {
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1]"
                     style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
                     onClick={() => {
-                      // Имитация генерации описаний
-                      const newFields = doc.fields.map(f => {
+                      const suggestions = {};
+                      doc.fields.forEach((f, idx) => {
                         if (!f.description || f.description === '—' || f.description.trim() === '') {
-                          return { ...f, description: `Автоматически сгенерированное описание для поля ${f.name}` };
+                          suggestions[idx] = `Автоматически сгенерированное описание для поля ${f.name}`;
                         }
-                        return f;
                       });
-                      updateDocument(doc.id, { fields: newFields });
+                      setSuggestedDescriptions(suggestions);
                     }}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
@@ -638,6 +638,7 @@ export default function DocumentPage() {
                     <div
                       className={`flex-1 px-5 py-3.5 flex items-start gap-2 cursor-text bg-[rgba(25,25,25,0.05)] ${isLast ? '' : ''}`}
                       onClick={(e) => {
+                        if (suggestedDescriptions[realIndex]) return;
                         if (!isEmpty && inlineEditIndex !== realIndex) {
                           setInlineEditIndex(realIndex);
                         } else {
@@ -646,7 +647,38 @@ export default function DocumentPage() {
                         }
                       }}
                     >
-                      {isEmpty || inlineEditIndex === realIndex ? (
+                      {suggestedDescriptions[realIndex] ? (
+                        <div className="flex-1 flex flex-col gap-2">
+                          <span className="text-base text-[#835de1] leading-5 tracking-[0.16px] italic">
+                            {suggestedDescriptions[realIndex]}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-md border-none cursor-pointer text-xs font-medium transition-colors bg-[#835de1] text-white hover:bg-[#6b45c9]"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const newFields = [...doc.fields];
+                                newFields[realIndex] = { ...newFields[realIndex], description: suggestedDescriptions[realIndex] };
+                                updateDocument(doc.id, { fields: newFields });
+                                setSuggestedDescriptions(prev => { const next = { ...prev }; delete next[realIndex]; return next; });
+                              }}
+                            >
+                              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                              Принять
+                            </button>
+                            <button
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#c4c4c4] cursor-pointer text-xs font-medium transition-colors bg-white text-[#676767] hover:bg-[rgba(25,25,25,0.05)] hover:text-[#191919]"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSuggestedDescriptions(prev => { const next = { ...prev }; delete next[realIndex]; return next; });
+                              }}
+                            >
+                              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+                              Отклонить
+                            </button>
+                          </div>
+                        </div>
+                      ) : isEmpty || inlineEditIndex === realIndex ? (
                         <>
                           <textarea
                             ref={(el) => {
@@ -687,7 +719,27 @@ export default function DocumentPage() {
                               setInlineEditIndex(null);
                             }}
                           />
-                          {isEmpty && inlineEditIndex !== realIndex && <WarningTooltip />}
+                          {isEmpty && inlineEditIndex !== realIndex && (
+                            <>
+                              <WarningTooltip />
+                              <button
+                                className="shrink-0 border-none bg-transparent cursor-pointer p-0 flex items-center transition-colors text-[#c4c4c4] hover:text-[#835de1]"
+                                title="Сгенерировать описание"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSuggestedDescriptions(prev => ({
+                                    ...prev,
+                                    [realIndex]: `Автоматически сгенерированное описание для поля ${row.name}`,
+                                  }));
+                                }}
+                              >
+                                <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+                                  <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                                  <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                                </svg>
+                              </button>
+                            </>
+                          )}
                         </>
                       ) : (
                         <>
