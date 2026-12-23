@@ -1189,7 +1189,7 @@ export default function DocumentPage() {
               </div>
 
               {/* Status + Circles card only */}
-              <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 py-5 flex flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
                   <span
@@ -1210,7 +1210,7 @@ export default function DocumentPage() {
             </>
           ) : (
             /* ===== IN DWH — full classic sidebar ===== */
-            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-6 pt-6 pb-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
               {/* Action buttons */}
               <div className="flex items-center gap-2 justify-end">
                 <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
