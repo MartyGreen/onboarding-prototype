@@ -173,6 +173,26 @@ export default function DocumentPage() {
   const [editFieldIndex, setEditFieldIndex] = useState(null); // индекс поля для редактирования
   const [inlineEditIndex, setInlineEditIndex] = useState(null); // индекс поля для inline-редактирования в таблице
   const [suggestedDescriptions, setSuggestedDescriptions] = useState({}); // { [realIndex]: "предложение" }
+
+  // AI-описания полей — реалистичные предложения по имени поля
+  const aiFieldDescriptions = {
+    seller_code: 'Внутренний код продавца из CRM. Формат: 2 буквы региона + 6 цифр',
+    sign_date: 'Дата подписания договора с продавцом',
+    region_code: 'Код региона по внутреннему классификатору',
+    product_type: 'Тип продукта: marketplace, delivery, fintech и др.',
+    value_code: 'Уникальный код значения внутри справочника',
+    parent_id: 'Ссылка на родительский элемент иерархии (FK → id)',
+    icon_url: 'URL иконки элемента справочника в CDN',
+    color_hex: 'HEX-код цвета для отображения в интерфейсе',
+    metadata_json: 'Дополнительные атрибуты элемента в формате JSON',
+    kpp: 'КПП организации-клиента',
+    ogrn: 'ОГРН / ОГРНИП организации-клиента',
+    channel: 'Канал привлечения: organic, paid, referral, direct',
+    utm_source: 'Источник трафика из UTM-метки рекламной кампании',
+    notes: 'Произвольные заметки менеджера по клиенту',
+  };
+  const generateFieldDescription = (fieldName) =>
+    aiFieldDescriptions[fieldName] || `Описание поля ${fieldName}`;
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'dependencies'
   const [addTagModalOpen, setAddTagModalOpen] = useState(false);
   const [tagSearch, setTagSearch] = useState('');
@@ -490,7 +510,7 @@ export default function DocumentPage() {
                       const suggestions = {};
                       doc.fields.forEach((f, idx) => {
                         if (!f.description || f.description === '—' || f.description.trim() === '') {
-                          suggestions[idx] = `Автоматически сгенерированное описание для поля ${f.name}`;
+                          suggestions[idx] = generateFieldDescription(f.name);
                         }
                       });
                       setSuggestedDescriptions(suggestions);
@@ -728,7 +748,7 @@ export default function DocumentPage() {
                                   e.stopPropagation();
                                   setSuggestedDescriptions(prev => ({
                                     ...prev,
-                                    [realIndex]: `Автоматически сгенерированное описание для поля ${row.name}`,
+                                    [realIndex]: generateFieldDescription(row.name),
                                   }));
                                 }}
                               >
