@@ -702,7 +702,7 @@ export default function DocumentPage() {
                               if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault();
                                 const newFields = [...doc.fields];
-                                newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() || '—' };
+                                newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() };
                                 updateDocument(doc.id, { fields: newFields });
                                 setInlineEditIndex(null);
                               }
@@ -713,7 +713,7 @@ export default function DocumentPage() {
                             onBlur={(e) => {
                               const val = e.target.value.trim();
                               const newFields = [...doc.fields];
-                              newFields[realIndex] = { ...newFields[realIndex], description: val || '—' };
+                              newFields[realIndex] = { ...newFields[realIndex], description: val };
                               updateDocument(doc.id, { fields: newFields });
                               setInlineEditIndex(null);
                             }}
