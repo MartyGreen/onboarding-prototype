@@ -1190,10 +1190,10 @@ export default function DocumentPage() {
 
               {/* Status + Circles card only */}
               <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-2">
                   <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
                   <span
-                    className="inline-flex items-center justify-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
+                    className="inline-flex items-center justify-center self-start px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
                     style={{ backgroundColor: statusConfig[doc.status]?.filledBg || statusConfig[doc.status]?.bgColor, color: '#fff' }}
                   >
                     {doc.status}
