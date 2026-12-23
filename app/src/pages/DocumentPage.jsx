@@ -365,7 +365,7 @@ export default function DocumentPage() {
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
       {/* Content */}
-      <div className="flex gap-8 pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
+      <div className="flex gap-8 pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 48 }}>
         {/* Left Column */}
         <div className="flex flex-col gap-6 flex-1 min-w-0">
 
@@ -1133,7 +1133,7 @@ export default function DocumentPage() {
         </div>
 
         {/* Right Column */}
-        <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto">
+        <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-12 self-start max-h-[calc(100vh-96px)] overflow-y-auto">
 
           {doc.inDwh === false ? (
             /* ===== NOT IN DWH — compact sidebar ===== */
