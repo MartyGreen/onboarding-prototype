@@ -171,6 +171,7 @@ export default function DocumentPage() {
   const [openMenuIndex, setOpenMenuIndex] = useState(null); // индекс поля с открытым меню
   const [openMissingMenuIndex, setOpenMissingMenuIndex] = useState(null); // для missing fields
   const [editFieldIndex, setEditFieldIndex] = useState(null); // индекс поля для редактирования
+  const [inlineEditIndex, setInlineEditIndex] = useState(null); // индекс поля для inline-редактирования в таблице
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'dependencies'
   const [addTagModalOpen, setAddTagModalOpen] = useState(false);
   const [tagSearch, setTagSearch] = useState('');
@@ -476,10 +477,32 @@ export default function DocumentPage() {
           {/* Fields Table Card */}
           <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 pt-2.5 pb-5">
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center">
+              <div className="flex items-center justify-between">
                 <h3 className="m-0 py-3" style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#191919' }}>
                   Описание полей
                 </h3>
+                {doc.fields.some(f => !f.description || f.description === '—' || f.description.trim() === '') && (
+                  <button
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1]"
+                    style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
+                    onClick={() => {
+                      // Имитация генерации описаний
+                      const newFields = doc.fields.map(f => {
+                        if (!f.description || f.description === '—' || f.description.trim() === '') {
+                          return { ...f, description: `Автоматически сгенерированное описание для поля ${f.name}` };
+                        }
+                        return f;
+                      });
+                      updateDocument(doc.id, { fields: newFields });
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                      <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                      <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                    </svg>
+                    Сгенерировать описание
+                  </button>
+                )}
               </div>
 
             {doc.fields.length > 0 && (
@@ -613,15 +636,28 @@ export default function DocumentPage() {
 
                     </div>
                     <div
-                      className="flex-1 px-5 py-3.5 flex items-start gap-2 cursor-text bg-[rgba(25,25,25,0.05)]"
+                      className={`flex-1 px-5 py-3.5 flex items-start gap-2 cursor-text bg-[rgba(25,25,25,0.05)] ${isLast ? '' : ''}`}
                       onClick={(e) => {
-                        const ta = e.currentTarget.querySelector('textarea');
-                        if (ta) ta.focus();
+                        if (!isEmpty && inlineEditIndex !== realIndex) {
+                          setInlineEditIndex(realIndex);
+                        } else {
+                          const ta = e.currentTarget.querySelector('textarea');
+                          if (ta) ta.focus();
+                        }
                       }}
                     >
-                      {isEmpty ? (
+                      {isEmpty || inlineEditIndex === realIndex ? (
                         <>
                           <textarea
+                            ref={(el) => {
+                              if (el && inlineEditIndex === realIndex && !isEmpty) {
+                                el.focus();
+                                // Ставим курсор в конец
+                                el.selectionStart = el.value.length;
+                                el.selectionEnd = el.value.length;
+                              }
+                            }}
+                            defaultValue={inlineEditIndex === realIndex && !isEmpty ? row.description : ''}
                             placeholder="Добавить описание..."
                             className="flex-1 bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] placeholder:text-[#949494] p-0 m-0 resize-none"
                             rows={1}
@@ -636,8 +672,10 @@ export default function DocumentPage() {
                                 const newFields = [...doc.fields];
                                 newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() };
                                 updateDocument(doc.id, { fields: newFields });
-                                e.target.value = '';
-                                e.target.style.height = 'auto';
+                                setInlineEditIndex(null);
+                              }
+                              if (e.key === 'Escape') {
+                                setInlineEditIndex(null);
                               }
                             }}
                             onBlur={(e) => {
@@ -646,9 +684,10 @@ export default function DocumentPage() {
                                 newFields[realIndex] = { ...newFields[realIndex], description: e.target.value.trim() };
                                 updateDocument(doc.id, { fields: newFields });
                               }
+                              setInlineEditIndex(null);
                             }}
                           />
-                          <WarningTooltip />
+                          {isEmpty && inlineEditIndex !== realIndex && <WarningTooltip />}
                         </>
                       ) : (
                         <>
