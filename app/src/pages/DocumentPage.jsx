@@ -409,7 +409,8 @@ export default function DocumentPage() {
       </div>
 
           {activeTab === 'description' && (<>
-          {/* Contextual Notification — DWH Warning */}
+          {/* Contextual Notification — DWH Warning (only for docs not yet in DWH) */}
+          {doc.inDwh === false && (
           <div className="flex items-start rounded-xl border border-[rgba(25,25,25,0.2)] px-5">
             <div className="flex items-start pt-3 pr-2.5 shrink-0">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -435,8 +436,10 @@ export default function DocumentPage() {
               </button>
             </div>
           </div>
+          )}
 
-          {/* Describe Document Card — with purple border */}
+          {/* Describe Document Card — with purple border (only when no description) */}
+          {!doc.descriptionFull && (
           <div
             className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-8 pt-5 pb-10"
             style={{ border: '2px solid #835de1' }}
@@ -468,6 +471,7 @@ export default function DocumentPage() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Fields Table Card */}
           <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 pt-2.5 pb-5">
@@ -1130,134 +1134,204 @@ export default function DocumentPage() {
 
         {/* Right Column */}
         <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-12 self-start max-h-[calc(100vh-96px)] overflow-y-auto">
-          {/* Action buttons row */}
-          <div className="flex items-center gap-2 justify-end">
-            {/* Связи */}
-            <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
-              <img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="" className="w-5 h-5" />
-            </button>
-            {/* Избранное */}
-            <button
-              onClick={() => {
-                const wasStarred = doc.starred;
-                toggleStarred(doc.id);
-                showAlert(wasStarred ? 'Документ убран из избранного' : 'Документ добавлен в избранное');
-              }}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
-              title={doc.starred ? 'Убрать из избранного' : 'Добавить в избранное'}
-            >
+
+          {doc.inDwh === false ? (
+            /* ===== NOT IN DWH — compact sidebar ===== */
+            <>
+              {/* Action buttons row */}
+              <div className="flex items-center gap-2 justify-end">
+                <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="" className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => {
+                    const wasStarred = doc.starred;
+                    toggleStarred(doc.id);
+                    showAlert(wasStarred ? 'Документ убран из избранного' : 'Документ добавлен в избранное');
+                  }}
+                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+                  title={doc.starred ? 'Убрать из избранного' : 'Добавить в избранное'}
+                >
               {doc.starred ? (
                 <svg width="20" height="20" viewBox="0 0 16.5456 16.1406" fill="#191919"><path d="M7.40924 0.495979C7.79511 -0.165363 8.75084 -0.16529 9.13678 0.495979L11.5362 4.61024C11.6859 4.86674 11.9425 5.04363 12.2354 5.09266L15.709 5.67176C16.5381 5.80994 16.8372 6.84677 16.209 7.40516L13.6749 9.65809C13.4244 9.88088 13.3014 10.2149 13.3487 10.5468L13.9844 14.997C14.102 15.8197 13.2226 16.4184 12.5001 16.0077L8.76666 13.8856C8.46037 13.7118 8.08457 13.7116 7.77838 13.8856L4.04498 16.0077C3.32253 16.4179 2.44408 15.8195 2.56158 14.997L3.19732 10.5468C3.24461 10.2148 3.12181 9.88089 2.87115 9.65809L0.335996 7.40516C-0.291363 6.84686 0.00779379 5.81047 0.835996 5.67176L4.30963 5.09266C4.60266 5.04382 4.85899 4.86671 5.00885 4.61024L7.40924 0.495979Z" /></svg>
               ) : (
                 <svg width="20" height="20" viewBox="0 0 17.9002 16.9038" fill="none"><path d="M8.15157 0.350462C8.57826 -0.116784 9.32259 -0.116857 9.74923 0.350462L9.83516 0.457884L12.5256 4.25769L17.1555 5.78406C17.8744 6.02155 18.1357 6.90494 17.6584 7.49499L14.6164 11.2538L14.9934 15.7274C15.0585 16.5031 14.3099 17.0908 13.5734 16.8485L8.94942 15.3241L4.32637 16.8485C3.5901 17.0905 2.84141 16.503 2.90645 15.7274L3.28341 11.2538L0.241413 7.49499C-0.235541 6.90484 0.0262741 6.02133 0.745319 5.78406L5.37325 4.25769L8.06563 0.457884L8.15157 0.350462ZM6.83223 5.66003C6.6982 5.84917 6.50627 5.99081 6.28633 6.06335L2.63008 7.26745L5.07051 10.2831C5.24591 10.5002 5.33117 10.7772 5.30782 11.0555L5.01583 14.5145L8.61055 13.3309L8.77852 13.2899C8.89182 13.2718 9.00799 13.2719 9.1213 13.2899L9.28926 13.3309L12.884 14.5145L12.593 11.0555C12.5696 10.7771 12.6548 10.5002 12.8303 10.2831L15.2688 7.26745L11.6135 6.06335C11.3938 5.99078 11.2025 5.84901 11.0686 5.66003L8.9504 2.66784L6.83223 5.66003Z" fill="#191919" /></svg>
               )}
             </button>
-            {/* Редактировать */}
-            <button
-              onClick={() => navigate(`/document/${id}/edit`)}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
-            >
-              <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="" className="w-5 h-5" />
-            </button>
-          </div>
-          {/* DWH Card */}
-          <div className="flex flex-col gap-4">
-            <h4 className="m-0 text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
-              Наличие в DWH
-            </h4>
-            <div className="flex items-center gap-2">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <circle cx="8" cy="8" r="6" stroke="#d74b4b" strokeWidth="1.4"/>
-                <path d="M5.5 5.5L10.5 10.5M10.5 5.5L5.5 10.5" stroke="#d74b4b" strokeWidth="1.4" strokeLinecap="round"/>
-              </svg>
-              <span className="text-sm font-medium text-[#d74b4b] leading-[18px] tracking-[0.14px]">
-                Нет в DWH
-              </span>
-            </div>
-            <button
-              className="w-full h-10 rounded-xl bg-[#835de1] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#7249d1] transition-colors"
-              onClick={() => showAlert('Запрос на загрузку в DWH (GREENPLUM) отправлен')}
-            >
-              Загрузить в DWH (GREENPLUM)
-            </button>
-          </div>
-
-          {/* Status Card */}
-          <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 py-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
-              <span
-                className="inline-flex items-center justify-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
-                style={{ backgroundColor: statusConfig[doc.status]?.filledBg || statusConfig[doc.status]?.bgColor, color: '#fff' }}
-              >
-                {doc.status}
-              </span>
-            </div>
-
-            <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-
-            {/* Circles */}
-            <div className="flex flex-col gap-1">
-              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Круги-владельцы</span>
-              <span className="text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] cursor-pointer">{doc.circles}</span>
-            </div>
-
-            <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-
-            {/* Author */}
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#e1e1e1] overflow-hidden shrink-0">
-                <img src={`${import.meta.env.BASE_URL}${doc.authorAvatar}`} alt="" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">Последний раз изменил</span>
-                <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{doc.author}</span>
-              </div>
-            </div>
-
-            {/* Roles */}
-            {doc.roles && doc.roles.length > 0 && (
-              <>
-                <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-                <div className="flex flex-col gap-2">
-                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Роли</span>
-                  {doc.roles.map((role, i) => (
-                    <div key={i} className="flex flex-col gap-0.5">
-                      <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{role.name}</span>
-                      <span className="text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] cursor-pointer">{role.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {/* Tags */}
-            <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-            <div className="flex flex-col gap-2">
-              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Теги</span>
-              <div className="flex flex-wrap gap-1.5 items-center">
-                {doc.tags.map((tag, i) => (
-                  <button
-                    key={i}
-                    onClick={() => navigate(`/?tag=${encodeURIComponent(tag)}`)}
-                    className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium leading-[14px] border bg-[rgba(25,25,25,0.04)] text-[#676767] border-transparent cursor-pointer transition-all whitespace-nowrap hover:bg-[rgba(131,93,225,0.08)] hover:text-[#835de1] hover:border-[rgba(131,93,225,0.2)]"
-                    title={`Фильтровать по тегу «${tag}»`}
-                  >
-                    {tag}
-                  </button>
-                ))}
                 <button
-                  onClick={() => setAddTagModalOpen(true)}
-                  className="inline-flex items-center justify-center h-[22px] px-2 rounded-full text-[11px] font-semibold leading-[14px] bg-transparent text-[#835de1] border border-[#835de1] cursor-pointer transition-all hover:bg-[rgba(131,93,225,0.1)] hover:text-[#7249d1] hover:border-[#7249d1] whitespace-nowrap"
-                  title="Добавить тег"
+                  onClick={() => navigate(`/document/${id}/edit`)}
+                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
                 >
-                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  </svg>
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="" className="w-5 h-5" />
                 </button>
               </div>
+
+              {/* DWH status block (no card background) */}
+              <div className="flex flex-col gap-4">
+                <h4 className="m-0 text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
+                  Наличие в DWH
+                </h4>
+                <div className="flex items-center gap-2">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6" stroke="#d74b4b" strokeWidth="1.4"/>
+                    <path d="M5.5 5.5L10.5 10.5M10.5 5.5L5.5 10.5" stroke="#d74b4b" strokeWidth="1.4" strokeLinecap="round"/>
+                  </svg>
+                  <span className="text-sm font-medium text-[#d74b4b] leading-[18px] tracking-[0.14px]">
+                    Нет в DWH
+                  </span>
+                </div>
+                <button
+                  className="w-full h-10 rounded-xl bg-[#835de1] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#7249d1] transition-colors"
+                  onClick={() => showAlert('Запрос на загрузку в DWH (GREENPLUM) отправлен')}
+                >
+                  Загрузить в DWH (GREENPLUM)
+                </button>
+              </div>
+
+              {/* Status + Circles card only */}
+              <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 py-5 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
+                  <span
+                    className="inline-flex items-center justify-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
+                    style={{ backgroundColor: statusConfig[doc.status]?.filledBg || statusConfig[doc.status]?.bgColor, color: '#fff' }}
+                  >
+                    {doc.status}
+                  </span>
+                </div>
+
+                <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Круги-владельцы</span>
+                  <span className="text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] cursor-pointer">{doc.circles}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* ===== IN DWH — full classic sidebar ===== */
+            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-6 pt-6 pb-6 flex flex-col gap-4">
+              {/* Action buttons */}
+              <div className="flex items-center gap-2 justify-end">
+                <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="" className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => {
+                    const wasStarred = doc.starred;
+                    toggleStarred(doc.id);
+                    showAlert(wasStarred ? 'Документ убран из избранного' : 'Документ добавлен в избранное');
+                  }}
+                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+                  title={doc.starred ? 'Убрать из избранного' : 'Добавить в избранное'}
+                >
+                  {doc.starred ? (
+                    <svg width="20" height="20" viewBox="0 0 16.5456 16.1406" fill="#191919"><path d="M7.40924 0.495979C7.79511 -0.165363 8.75084 -0.16529 9.13678 0.495979L11.5362 4.61024C11.6859 4.86674 11.9425 5.04363 12.2354 5.09266L15.709 5.67176C16.5381 5.80994 16.8372 6.84677 16.209 7.40516L13.6749 9.65809C13.4244 9.88088 13.3014 10.2149 13.3487 10.5468L13.9844 14.997C14.102 15.8197 13.2226 16.4184 12.5001 16.0077L8.76666 13.8856C8.46037 13.7118 8.08457 13.7116 7.77838 13.8856L4.04498 16.0077C3.32253 16.4179 2.44408 15.8195 2.56158 14.997L3.19732 10.5468C3.24461 10.2148 3.12181 9.88089 2.87115 9.65809L0.335996 7.40516C-0.291363 6.84686 0.00779379 5.81047 0.835996 5.67176L4.30963 5.09266C4.60266 5.04382 4.85899 4.86671 5.00885 4.61024L7.40924 0.495979Z" /></svg>
+                  ) : (
+                    <svg width="20" height="20" viewBox="0 0 17.9002 16.9038" fill="none"><path d="M8.15157 0.350462C8.57826 -0.116784 9.32259 -0.116857 9.74923 0.350462L9.83516 0.457884L12.5256 4.25769L17.1555 5.78406C17.8744 6.02155 18.1357 6.90494 17.6584 7.49499L14.6164 11.2538L14.9934 15.7274C15.0585 16.5031 14.3099 17.0908 13.5734 16.8485L8.94942 15.3241L4.32637 16.8485C3.5901 17.0905 2.84141 16.503 2.90645 15.7274L3.28341 11.2538L0.241413 7.49499C-0.235541 6.90484 0.0262741 6.02133 0.745319 5.78406L5.37325 4.25769L8.06563 0.457884L8.15157 0.350462ZM6.83223 5.66003C6.6982 5.84917 6.50627 5.99081 6.28633 6.06335L2.63008 7.26745L5.07051 10.2831C5.24591 10.5002 5.33117 10.7772 5.30782 11.0555L5.01583 14.5145L8.61055 13.3309L8.77852 13.2899C8.89182 13.2718 9.00799 13.2719 9.1213 13.2899L9.28926 13.3309L12.884 14.5145L12.593 11.0555C12.5696 10.7771 12.6548 10.5002 12.8303 10.2831L15.2688 7.26745L11.6135 6.06335C11.3938 5.99078 11.2025 5.84901 11.0686 5.66003L8.9504 2.66784L6.83223 5.66003Z" fill="#191919" /></svg>
+                  )}
+                </button>
+                <button
+                  onClick={() => navigate(`/document/${id}/edit`)}
+                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+                >
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+
+              {/* Author */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#e1e1e1] overflow-hidden shrink-0">
+                  <img src={`${import.meta.env.BASE_URL}${doc.authorAvatar}`} alt="" className="w-full h-full object-cover" />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Последний раз изменил</span>
+                  <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{doc.author}</span>
+                </div>
+              </div>
+
+              {/* Roles */}
+              {doc.roles && doc.roles.length > 0 && (
+                <>
+                  <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+                  <div className="flex flex-col gap-2">
+                    <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Роли</span>
+                    <div className="flex flex-col gap-4">
+                      {doc.roles.map((role, i) => (
+                        <div key={i} className="flex flex-col gap-0.5">
+                          <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{role.name}</span>
+                          <span className="text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] cursor-pointer">{role.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+
+              {/* Circles */}
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Круги-владельцы</span>
+                <span className="text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] cursor-pointer">{doc.circles}</span>
+              </div>
+
+              <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+
+              {/* Status */}
+              <div className="flex flex-col gap-2">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
+                <span
+                  className="inline-flex items-center justify-center self-start px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
+                  style={{ backgroundColor: statusConfig[doc.status]?.filledBg || statusConfig[doc.status]?.bgColor, color: '#fff' }}
+                >
+                  {doc.status}
+                </span>
+              </div>
+
+              {/* Created */}
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Создано</span>
+                <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{doc.createdAt}</span>
+              </div>
+
+              {/* Updated */}
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Обновлено</span>
+                <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{doc.updatedAt}</span>
+              </div>
+
+              {/* Tags */}
+              <div className="h-px bg-[rgba(25,25,25,0.1)]" />
+              <div className="flex flex-col gap-2">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Теги</span>
+                <div className="flex flex-wrap gap-1.5 items-center">
+                  {doc.tags.map((tag, i) => (
+                    <button
+                      key={i}
+                      onClick={() => navigate(`/?tag=${encodeURIComponent(tag)}`)}
+                      className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium leading-[14px] border bg-[rgba(25,25,25,0.04)] text-[#676767] border-transparent cursor-pointer transition-all whitespace-nowrap hover:bg-[rgba(131,93,225,0.08)] hover:text-[#835de1] hover:border-[rgba(131,93,225,0.2)]"
+                      title={`Фильтровать по тегу «${tag}»`}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setAddTagModalOpen(true)}
+                    className="inline-flex items-center justify-center h-[22px] px-2 rounded-full text-[11px] font-semibold leading-[14px] bg-transparent text-[#835de1] border border-[#835de1] cursor-pointer transition-all hover:bg-[rgba(131,93,225,0.1)] hover:text-[#7249d1] hover:border-[#7249d1] whitespace-nowrap"
+                    title="Добавить тег"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
+                      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
+
         </div>
       </div>
 
