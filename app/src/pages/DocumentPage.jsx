@@ -1161,7 +1161,7 @@ export default function DocumentPage() {
             </button>
           </div>
           {/* DWH Card */}
-          <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 py-5 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <h4 className="m-0 text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
               Наличие в DWH
             </h4>
