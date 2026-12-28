@@ -1427,7 +1427,7 @@ export default function DocumentPage() {
                 </div>
                 <button
                   className="w-full h-10 rounded-xl bg-[#835de1] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#7249d1] transition-colors"
-                  onClick={() => showAlert('Запрос на загрузку в DWH (GREENPLUM) отправлен')}
+                  onClick={() => navigate('/uploads/create')}
                 >
                   Загрузить в DWH (GREENPLUM)
                 </button>
