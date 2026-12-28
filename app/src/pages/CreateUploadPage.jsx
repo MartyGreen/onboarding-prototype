@@ -252,33 +252,50 @@ export default function CreateUploadPage() {
           </div>
 
           {/* Other tables */}
-          <div className="flex flex-col gap-0">
-            <h2 className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] mb-4">Другие таблицы сервиса</h2>
+          <div className="flex flex-col gap-2.5">
+            <h2 className="text-[18px] leading-[22px] font-medium text-[#191919] py-3"
+              style={{ fontFamily: 'var(--font-extended)' }}>Другие таблицы сервиса</h2>
 
-            <div className="relative mb-3">
-              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" className="absolute left-4 top-1/2 -translate-y-1/2 text-[#949494]">
+            <div className="relative">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="absolute left-3 top-1/2 -translate-y-1/2 text-[#949494]">
                 <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5"/>
                 <path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
               <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск"
-                className="w-full bg-transparent rounded-xl border border-[rgba(25,25,25,0.12)] pl-11 pr-5 py-3 text-sm text-[#191919] placeholder:text-[#949494] outline-none focus:border-[rgba(25,25,25,0.3)] transition-colors" />
+                className={`w-full bg-[rgba(25,25,25,0.05)] rounded-lg h-10 pl-10 text-sm font-medium text-[#191919] placeholder:text-[#949494] outline-none transition-colors ${search ? 'pr-10 border-2 border-[#835de1]' : 'pr-4 border-2 border-transparent'}`} />
+              {search && (
+                <button type="button" onClick={() => setSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-[#949494] hover:text-[#191919] transition-colors">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" clipRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.7 7.7a.75.75 0 011.06 0L10 8.94l1.24-1.24a.75.75 0 111.06 1.06L11.06 10l1.24 1.24a.75.75 0 11-1.06 1.06L10 11.06l-1.24 1.24a.75.75 0 01-1.06-1.06L8.94 10 7.7 8.76a.75.75 0 010-1.06z"/>
+                  </svg>
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-col gap-3">
-              {filtered.map(t => (
-                <div key={t.id} className="bg-white rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] flex flex-col">
-                  <div className="flex items-center justify-between px-6 py-4">
-                    <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
-                    <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
-                  </div>
-                  {oToggles[t.id] && (
-                    <div className="flex flex-col gap-5 px-6 pb-6">
-                      <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} />
+            {filtered.length === 0 && search.trim() ? (
+              <div className="flex items-center justify-center h-[70px]">
+                <span className="text-sm text-[#191919] leading-[18px] tracking-[0.14px]">
+                  Таблиц с таким названием не найдено
+                </span>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {filtered.map(t => (
+                  <div key={t.id} className="bg-white rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] flex flex-col">
+                    <div className="flex items-center justify-between px-6 py-4">
+                      <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
+                      <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    {oToggles[t.id] && (
+                      <div className="flex flex-col gap-5 px-6 pb-6">
+                        <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
         </div>
