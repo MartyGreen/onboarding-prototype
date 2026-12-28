@@ -285,7 +285,7 @@ export default function CreateUploadPage() {
       </div>
 
       {/* Footer */}
-      <div className="sticky bottom-0 bg-white border-t border-[rgba(25,25,25,0.08)] py-3 px-5 z-10">
+      <div className="sticky bottom-0 bg-[#f9f9f9] border-t border-[rgba(25,25,25,0.08)] py-3 px-5 z-10">
         <div className="max-w-[760px] mx-auto flex items-center gap-3 justify-center">
           <button type="button" onClick={() => navigate(-1)}
             className="flex-1 max-w-[220px] h-11 rounded-xl border border-[rgba(25,25,25,0.15)] text-sm font-medium text-[#191919] hover:bg-[#f5f5f5] transition-colors">
