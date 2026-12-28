@@ -285,14 +285,16 @@ export default function CreateUploadPage() {
       </div>
 
       {/* Footer */}
-      <div className="sticky bottom-0 bg-[#f9f9f9] border-t border-[rgba(25,25,25,0.08)] py-3 px-5 z-10">
-        <div className="max-w-[760px] mx-auto flex items-center gap-3 justify-center">
+      <div className="sticky bottom-0 bg-[#f9f9f9] py-5 px-5 z-10">
+        <div className="flex items-center gap-2.5 justify-center">
           <button type="button" onClick={() => navigate(-1)}
-            className="flex-1 max-w-[220px] h-11 rounded-xl border border-[rgba(25,25,25,0.15)] text-sm font-medium text-[#191919] hover:bg-[#f5f5f5] transition-colors">
+            className="w-[335px] h-[50px] rounded-[10px] bg-[rgba(25,25,25,0.05)] text-[18px] leading-[22px] font-medium text-[#191919] hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+            style={{ fontFamily: 'var(--font-extended)' }}>
             Отменить
           </button>
           <button type="button" onClick={() => { navigate('/uploads'); }}
-            className="flex-1 max-w-[220px] h-11 rounded-xl bg-[#835de1] text-white text-sm font-medium hover:bg-[#7249d1] transition-colors">
+            className="w-[335px] h-[50px] rounded-[10px] bg-[#835de1] text-[18px] leading-[22px] font-medium text-white hover:bg-[#7249d1] transition-colors"
+            style={{ fontFamily: 'var(--font-extended)' }}>
             Продолжить
           </button>
         </div>
