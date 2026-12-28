@@ -66,7 +66,7 @@ function FreqDropdown({ value, onChange }) {
   return (
     <div className="relative w-full">
       <button type="button" onClick={() => setOpen(!open)}
-        className="w-full rounded-xl border border-[rgba(25,25,25,0.08)] px-5 py-3 flex items-center justify-between text-left min-h-[72px]">
+        className="w-full bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-3 flex items-center justify-between text-left min-h-[72px]">
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Частота загрузки</span>
           <span className={`text-base leading-5 tracking-[0.16px] ${value ? 'text-[#191919]' : 'text-[#949494]'}`}>
@@ -126,7 +126,7 @@ function TableBody({ fields, defaultChecked }) {
       </div>
 
       {/* Clarification */}
-      <div className="rounded-xl border border-[rgba(25,25,25,0.08)] px-5 pt-3 pb-4 min-h-[100px] flex flex-col">
+      <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[100px] flex flex-col">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Уточнение</span>
           <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
@@ -134,7 +134,7 @@ function TableBody({ fields, defaultChecked }) {
           </span>
         </div>
         <textarea value={clarif} onChange={e => setClarif(e.target.value)} placeholder="Если надо"
-          className="flex-1 bg-transparent resize-none text-sm leading-[18px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
+          className="flex-1 bg-transparent resize-none text-base leading-5 text-[#191919] placeholder:text-[#949494] outline-none w-full"
           style={{ fontFamily: 'inherit' }} rows={2} />
       </div>
 
@@ -142,33 +142,33 @@ function TableBody({ fields, defaultChecked }) {
       <FreqDropdown value={freq} onChange={setFreq} />
 
       {/* Fields table */}
-      <div className="rounded-xl border border-[rgba(25,25,25,0.08)] overflow-hidden">
+      <div className="flex flex-col rounded-xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center bg-[rgba(25,25,25,0.03)] border-b border-[rgba(25,25,25,0.08)]">
-          <div className="flex items-center justify-center w-16 shrink-0 h-11">
+        <div className="flex items-center gap-0.5">
+          <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 h-12">
             <Chk checked={allF} onChange={toggleAll} />
           </div>
-          <div className="flex items-center gap-2 px-4 h-11 w-[280px] shrink-0 border-l border-[rgba(25,25,25,0.08)]">
+          <div className="bg-[rgba(25,25,25,0.05)] flex items-center gap-2 px-4 h-12 w-[280px] shrink-0">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path d="M5 12L1 8L5 4M11 4L15 8L11 12" stroke="#191919" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
             <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Название</span>
           </div>
-          <div className="flex-1 flex items-center px-4 h-11 border-l border-[rgba(25,25,25,0.08)]">
+          <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 h-12">
             <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Описание</span>
           </div>
         </div>
         {/* Rows */}
         {fields.map(f => (
-          <div key={f.name} className="flex items-stretch border-b border-[rgba(25,25,25,0.06)] last:border-b-0">
-            <div className="flex items-center justify-center w-16 shrink-0 min-h-[56px]">
+          <div key={f.name} className="flex items-stretch gap-0.5 mt-0.5">
+            <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 min-h-[60px]">
               <Chk checked={!!fChecks[f.name]} onChange={() => toggleField(f.name)} />
             </div>
-            <div className="flex flex-col justify-center px-4 py-3 w-[280px] shrink-0 min-h-[56px] border-l border-[rgba(25,25,25,0.08)]">
+            <div className="bg-[rgba(25,25,25,0.05)] flex flex-col justify-center px-4 py-3 w-[280px] shrink-0 min-h-[60px]">
               <span className="text-sm font-medium text-[#191919] leading-[18px]">{f.name}</span>
               <span className="text-xs text-[#676767] leading-[15px]">{f.type}</span>
             </div>
-            <div className="flex-1 flex items-center px-4 py-3 min-h-[56px] border-l border-[rgba(25,25,25,0.08)]">
+            <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 py-3 min-h-[60px]">
               <span className="text-sm text-[#191919] leading-[18px]">{f.description || ''}</span>
             </div>
           </div>
@@ -224,25 +224,27 @@ export default function CreateUploadPage() {
           </div>
 
           {/* Comment */}
-          <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[140px] flex flex-col">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
-                Общий коментарий к заявке
-              </span>
-              <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
-                {String(comment.length).padStart(2,'0')}/{String(0).padStart(2,'0')}
-              </span>
+          <div className="bg-white rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] p-5">
+            <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[200px] flex flex-col">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
+                  Общий коментарий к заявке
+                </span>
+                <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
+                  {String(comment.length).padStart(2,'0')} / {String(0).padStart(2,'0')}
+                </span>
+              </div>
+              <textarea value={comment} onChange={e => setComment(e.target.value)}
+                placeholder="Текст комментария"
+                className="flex-1 bg-transparent resize-none text-base leading-5 tracking-[0.16px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
+                style={{ fontFamily: 'inherit' }}
+                rows={4} />
             </div>
-            <textarea value={comment} onChange={e => setComment(e.target.value)}
-              placeholder="Текст комментария"
-              className="flex-1 bg-transparent resize-none text-sm leading-[18px] tracking-[0.14px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
-              style={{ fontFamily: 'inherit' }}
-              rows={4} />
           </div>
 
 
           {/* Main table section */}
-          <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] p-6 flex flex-col gap-5">
+          <div className="bg-white rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] pt-[10px] pb-5 px-5 flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">public.table333</span>
               <Toggle checked={mainOn} onChange={setMainOn} />
@@ -265,7 +267,7 @@ export default function CreateUploadPage() {
 
             <div className="flex flex-col gap-3">
               {filtered.map(t => (
-                <div key={t.id} className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] flex flex-col">
+                <div key={t.id} className="bg-white rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] flex flex-col">
                   <div className="flex items-center justify-between px-6 py-4">
                     <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
                     <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
