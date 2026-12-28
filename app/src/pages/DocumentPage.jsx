@@ -894,8 +894,8 @@ export default function DocumentPage() {
               })}
             </div>
 
-            {/* Missing Fields */}
-            {doc.missingFields.length > 0 && (
+            {/* Missing Fields — only for docs already in DWH */}
+            {doc.inDwh !== false && doc.missingFields.length > 0 && (
               <div className="flex flex-col gap-1 py-2.5 mt-2">
                 <div className="flex flex-col gap-0.5 py-2">
                   <span className="text-sm font-medium text-[#191919] leading-5 tracking-[0.14px]">Поля которых нет в таблице</span>
