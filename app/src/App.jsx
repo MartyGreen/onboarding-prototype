@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { DocumentsProvider } from './data/DocumentsContext';
 import { BiApiMethodsProvider } from './data/BiApiMethodsContext';
 import { CollectionProvider } from './data/CollectionContext';
+import { RequestsProvider } from './data/RequestsContext';
 import { TaskProvider } from './data/TaskContext';
 import { verifyDataGateJwt, decodeJwtPayload } from './data/jwt';
 import Layout from './components/Layout';
@@ -124,6 +125,7 @@ export default function App() {
     <DocumentsProvider>
     <BiApiMethodsProvider>
     <CollectionProvider>
+    <RequestsProvider>
     <BrowserRouter basename="/onboarding-prototype">
       <Routes>
         <Route path="/" element={<Layout currentUser={currentUser} onRegistrationComplete={handleRegistrationComplete} />}>
@@ -152,6 +154,7 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </RequestsProvider>
     </CollectionProvider>
     </BiApiMethodsProvider>
     </DocumentsProvider>

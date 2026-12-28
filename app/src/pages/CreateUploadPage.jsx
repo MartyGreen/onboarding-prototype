@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDocuments } from '../data/DocumentsContext';
+import { useRequests } from '../data/RequestsContext';
 
 const MAIN_TABLE_ID = '3';
 const DWH_PENDING_DOC_ID = '1'; // документ с inDwh: false, для которого создаётся заявка
@@ -182,6 +183,7 @@ function TableBody({ fields, defaultChecked }) {
 export default function CreateUploadPage() {
   const navigate = useNavigate();
   const { documents, updateDocument } = useDocuments();
+  const { addRequest } = useRequests();
   const mainDoc = documents.find(d => d.id === MAIN_TABLE_ID);
   const mainFields = (mainDoc?.fields || []).slice(0, 6);
 
@@ -317,6 +319,28 @@ export default function CreateUploadPage() {
                   { system: 'ORACLE', table: 'public.table333', status: 'done' },
                   { system: 'GREENPLUM', table: 'DWH_EXPAND_131', status: 'pending' },
                 ],
+              });
+              // Собираем таблицы для заявки
+              const reqTables = [];
+              if (mainOn) {
+                reqTables.push({
+                  name: 'public.table333',
+                  fields: mainFields,
+                });
+              }
+              otherTables.forEach(t => {
+                if (oToggles[t.id]) {
+                  reqTables.push({
+                    name: t.name,
+                    fields: OTHER_TABLE_FIELDS[t.id] || [],
+                  });
+                }
+              });
+              addRequest({
+                docId: DWH_PENDING_DOC_ID,
+                comment: comment,
+                tables: reqTables,
+                author: 'Бесстрашный исследователь',
               });
               navigate(`/document/${DWH_PENDING_DOC_ID}?submitted=true`);
             }}

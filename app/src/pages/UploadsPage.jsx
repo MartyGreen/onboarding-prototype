@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBiApiMethods } from '../data/BiApiMethodsContext';
+import { useRequests } from '../data/RequestsContext';
 
 const methodStatusStyles = {
   'Одобрен': { color: '#5cad9a', borderColor: '#5cad9a' },
@@ -87,20 +88,27 @@ function ShareIcon() {
   );
 }
 
-const tabs = [
+const baseTabs = [
   { id: 'uploads', label: 'Загрузки' },
   { id: 'calculations', label: 'Расчёты' },
-  { id: 'duty', label: 'Дежурство', badge: 3 },
+  { id: 'duty', label: 'Дежурство' },
 ];
 
 export default function UploadsPage() {
   const navigate = useNavigate();
   const { methods } = useBiApiMethods();
+  const { requests } = useRequests();
   const [activeTab, setActiveTab] = useState('duty');
   const [cardOrder, setCardOrder] = useState(['methods', 'uploads', 'requests']);
   const [dragIdx, setDragIdx] = useState(null);
   const [dropIndicator, setDropIndicator] = useState(null); // { idx, side: 'left'|'right' }
   const topMethods = useMemo(() => methods.slice(0, 5), [methods]);
+
+  const tabs = useMemo(() => baseTabs.map(t =>
+    t.id === 'duty' && requests.length > 0
+      ? { ...t, badge: requests.length }
+      : t
+  ), [requests.length]);
 
   const handleDragStart = (e, idx) => {
     setDragIdx(idx);
@@ -321,9 +329,15 @@ function UploadsCard() {
 
 function RequestsCard() {
   const navigate = useNavigate();
-  const mockRequests = [
-    { id: 'DWH_INIT_1', table: 'public.table333', status: 'Ожидает', statusColor: '#E8A530', date: 'минуту назад' },
-  ];
+  const { requests } = useRequests();
+
+  const statusMap = {
+    pending:  { label: 'Ожидает',    color: '#E8A530' },
+    assigned: { label: 'Назначена',  color: '#835de1' },
+    rejected: { label: 'Отклонена',  color: '#d84d4d' },
+    done:     { label: 'Выполнена',  color: '#5cad9a' },
+  };
+
   return (
     <>
       <div className="flex items-center px-3.5 py-2 gap-2.5 cursor-grab active:cursor-grabbing">
@@ -331,29 +345,33 @@ function RequestsCard() {
         <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Заявки</span>
       </div>
       <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-      {mockRequests.length === 0 ? (
+      {requests.length === 0 ? (
         <div className="flex-1 flex items-center justify-center px-5 py-6">
           <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] text-center">Сейчас активных заявок нет</span>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto">
-          {mockRequests.map((r) => (
-            <div key={r.id} onClick={() => navigate(`/uploads/request/${r.id}`)}
-              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
-              <div className="w-10 h-10 shrink-0 rounded-lg bg-[rgba(232,165,48,0.1)] flex items-center justify-center">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M4 4H16V13H10L7 16V13H4V4Z" stroke="#E8A530" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M7 8H13M7 10.5H11" stroke="#E8A530" strokeWidth="1.3" strokeLinecap="round"/>
-                </svg>
+          {requests.map((r) => {
+            const st = statusMap[r.status] || statusMap.pending;
+            const tableName = r.tables?.[0]?.name || '—';
+            return (
+              <div key={r.id} onClick={() => navigate(`/uploads/request/${r.id}`)}
+                className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-[rgba(232,165,48,0.1)] flex items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M4 4H16V13H10L7 16V13H4V4Z" stroke="#E8A530" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M7 8H13M7 10.5H11" stroke="#E8A530" strokeWidth="1.3" strokeLinecap="round"/>
+                  </svg>
+                </div>
+                <div className="flex-1 flex flex-col gap-0.5 min-w-0">
+                  <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{r.id}</span>
+                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{tableName} · {r.createdAt}</span>
+                </div>
+                <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
+                  style={{ color: st.color, borderColor: st.color }}>{st.label}</span>
               </div>
-              <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-                <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{r.id}</span>
-                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{r.table} · {r.date}</span>
-              </div>
-              <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
-                style={{ color: r.statusColor, borderColor: r.statusColor }}>{r.status}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </>

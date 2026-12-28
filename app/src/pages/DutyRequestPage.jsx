@@ -1,41 +1,80 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useRequests } from '../data/RequestsContext';
 
-/* ───────── mock data ───────── */
-const mockRequest = {
-  id: 'DWH_INIT_1',
-  comment: 'Основной комментарий который оставил заказчик.',
-  table: 'public.table333',
-  status: 'Не назначена',
-  author: 'Бесстрашный исследователь',
-  createdAt: 'минуту назад',
-  jira: { key: 'DEVEXP:22', label: 'В работе' },
-  dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
-  columns: [
-    { name: 'client_id', type: 'bigint', description: 'Идентификатор клиента' },
-    { name: 'client_name', type: 'character varying(255)', description: 'На ежегодную актуализацию данных клиента в ЭДО' },
-    { name: 'registration_date', type: 'date', description: 'Дата регистрации клиента' },
-    { name: 'status', type: 'character varying(30)', description: 'Статус пользователя из Слака' },
-    { name: 'tow_code', type: 'character varying(15)', description: 'На ежегодную актуализацию данных клиента' },
-  ],
-  keys: [
-    { name: 'pk_client_id', type: 'PRIMARY KEY', columns: 'client_id' },
-    { name: 'idx_client_name', type: 'INDEX', columns: 'client_name' },
-  ],
-  totalColumns: 120,
-};
+/* ───────── fallback data (for direct URL access when context is empty) ───────── */
+const fallbackColumns = [
+  { name: 'client_id', type: 'bigint', description: 'Идентификатор клиента' },
+  { name: 'client_name', type: 'character varying(255)', description: 'На ежегодную актуализацию данных клиента в ЭДО' },
+  { name: 'registration_date', type: 'date', description: 'Дата регистрации клиента' },
+  { name: 'status', type: 'character varying(30)', description: 'Статус пользователя из Слака' },
+  { name: 'tow_code', type: 'character varying(15)', description: 'На ежегодную актуализацию данных клиента' },
+];
+
+const fallbackKeys = [
+  { name: 'pk_client_id', type: 'PRIMARY KEY', columns: 'client_id' },
+  { name: 'idx_client_name', type: 'INDEX', columns: 'client_name' },
+];
 
 /* ───────── DutyRequestPage ───────── */
 export default function DutyRequestPage() {
   const navigate = useNavigate();
   const { requestId } = useParams();
-  const req = mockRequest;
+  const { getRequest, updateRequest } = useRequests();
+
+  const ctxRequest = getRequest(requestId);
+
+  // Build display data from context or fallback
+  const req = ctxRequest ? {
+    id: ctxRequest.id,
+    comment: ctxRequest.comment || 'Комментарий к заявке не указан.',
+    table: ctxRequest.tables?.[0]?.name || 'public.table333',
+    status: ctxRequest.status === 'assigned' ? 'Назначена' : ctxRequest.status === 'rejected' ? 'Отклонена' : 'Не назначена',
+    author: ctxRequest.author || 'Бесстрашный исследователь',
+    createdAt: ctxRequest.createdAt || 'только что',
+    jira: ctxRequest.jira || { key: 'DEVEXP:22', label: 'В работе' },
+    dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
+    columns: ctxRequest.tables?.[0]?.fields?.length > 0
+      ? ctxRequest.tables[0].fields.map(f => ({ name: f.name, type: f.type, description: f.description || '' }))
+      : fallbackColumns,
+    keys: fallbackKeys,
+    totalColumns: ctxRequest.tables?.[0]?.fields?.length || 120,
+    rawStatus: ctxRequest.status,
+  } : {
+    id: requestId || 'DWH_INIT_1',
+    comment: 'Основной комментарий который оставил заказчик.',
+    table: 'public.table333',
+    status: 'Не назначена',
+    author: 'Бесстрашный исследователь',
+    createdAt: 'минуту назад',
+    jira: { key: 'DEVEXP:22', label: 'В работе' },
+    dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
+    columns: fallbackColumns,
+    keys: fallbackKeys,
+    totalColumns: 120,
+    rawStatus: 'pending',
+  };
 
   const [activeTab, setActiveTab] = useState('columns');
-  const [assigned, setAssigned] = useState(false);
+  const [assigned, setAssigned] = useState(req.rawStatus === 'assigned');
   const [showAllColumns, setShowAllColumns] = useState(false);
 
   const displayedColumns = showAllColumns ? req.columns : req.columns.slice(0, 4);
+
+  const handleAssign = () => {
+    setAssigned(true);
+    if (ctxRequest) {
+      updateRequest(requestId, { status: 'assigned', assignedTo: 'Дежур Мажорный' });
+    }
+  };
+
+  const handleReject = () => {
+    if (ctxRequest) {
+      updateRequest(requestId, { status: 'rejected' });
+    }
+    if (window.history.length > 1) navigate(-1);
+    else navigate('/uploads');
+  };
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
@@ -72,7 +111,7 @@ export default function DutyRequestPage() {
               activeTab={activeTab}
               setActiveTab={setActiveTab}
               assigned={assigned}
-              setAssigned={setAssigned}
+              onAssign={handleAssign}
               showAllColumns={showAllColumns}
               setShowAllColumns={setShowAllColumns}
               displayedColumns={displayedColumns}
@@ -80,7 +119,7 @@ export default function DutyRequestPage() {
           </div>
         </div>
         {/* Right Column */}
-        <RightPanel req={req} onReject={() => navigate(-1)} />
+        <RightPanel req={req} onReject={handleReject} />
       </div>
     </div>
   );
@@ -88,7 +127,7 @@ export default function DutyRequestPage() {
 
 
 /* ───────── TableCard ───────── */
-function TableCard({ req, activeTab, setActiveTab, assigned, setAssigned, showAllColumns, setShowAllColumns, displayedColumns }) {
+function TableCard({ req, activeTab, setActiveTab, assigned, onAssign, showAllColumns, setShowAllColumns, displayedColumns }) {
   return (
     <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] pt-[14px] pb-5 px-5">
       {/* Table name + status tag */}
@@ -103,7 +142,7 @@ function TableCard({ req, activeTab, setActiveTab, assigned, setAssigned, showAl
       {/* Assign / Assigned */}
       {!assigned ? (
         <button
-          onClick={() => setAssigned(true)}
+          onClick={onAssign}
           className="flex items-center justify-center h-10 px-3 rounded-lg bg-[#191919] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors mb-4"
         >
           Назначить на себя
