@@ -228,7 +228,7 @@ export default function CreateUploadPage() {
 
 
           {/* Main table section */}
-          <div className="flex flex-col gap-5">
+          <div className="bg-white rounded-2xl border border-[rgba(25,25,25,0.08)] p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">public.table333</span>
               <Toggle checked={mainOn} onChange={setMainOn} />
@@ -249,15 +249,15 @@ export default function CreateUploadPage() {
                 className="w-full bg-transparent rounded-xl border border-[rgba(25,25,25,0.12)] pl-11 pr-5 py-3 text-sm text-[#191919] placeholder:text-[#949494] outline-none focus:border-[rgba(25,25,25,0.3)] transition-colors" />
             </div>
 
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-3">
               {filtered.map(t => (
-                <div key={t.id} className="flex flex-col border-b border-[rgba(25,25,25,0.08)]">
-                  <div className="flex items-center justify-between px-5 py-4">
+                <div key={t.id} className="bg-white rounded-2xl border border-[rgba(25,25,25,0.08)] flex flex-col">
+                  <div className="flex items-center justify-between px-6 py-4">
                     <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
                     <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
                   </div>
                   {oToggles[t.id] && (
-                    <div className="flex flex-col gap-5 px-5 pb-5">
+                    <div className="flex flex-col gap-5 px-6 pb-6">
                       <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} />
                     </div>
                   )}
