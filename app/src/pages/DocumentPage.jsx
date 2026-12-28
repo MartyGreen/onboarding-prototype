@@ -174,6 +174,9 @@ export default function DocumentPage() {
   const [inlineEditIndex, setInlineEditIndex] = useState(null); // индекс поля для inline-редактирования в таблице
   const [suggestedDescriptions, setSuggestedDescriptions] = useState({}); // { [realIndex]: "предложение" }
   const [suggestedTableDesc, setSuggestedTableDesc] = useState(null); // AI-предложение для описания таблицы
+  const [generatingTableDesc, setGeneratingTableDesc] = useState(false); // спиннер для описания таблицы
+  const [generatingFieldDescs, setGeneratingFieldDescs] = useState(false); // спиннер для описания полей (кнопка в заголовке)
+  const [generatingFieldIndex, setGeneratingFieldIndex] = useState(null); // спиннер для конкретного поля
 
   // AI-описания полей — реалистичные предложения по имени поля
   const aiFieldDescriptions = {
@@ -473,20 +476,26 @@ export default function DocumentPage() {
                 </h3>
                 {!doc.descriptionFull && !suggestedTableDesc && (
                   <button
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1]"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1] disabled:opacity-60 disabled:cursor-default"
                     style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
+                    disabled={generatingTableDesc}
                     onClick={() => {
-                      showAlert('ИИ генерирует описание документа...');
+                      setGeneratingTableDesc(true);
                       setTimeout(() => {
                         const generatedDesc = `Таблица ${doc.name} содержит данные для аналитических целей. Используется для построения отчётности и витрин данных в DWH.`;
                         setSuggestedTableDesc(generatedDesc);
+                        setGeneratingTableDesc(false);
                       }, 1500);
                     }}
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                      <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
-                      <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
-                    </svg>
+                    {generatingTableDesc ? (
+                      <span className="inline-block w-4 h-4 border-2 border-[#835de1] border-t-transparent rounded-full animate-spin shrink-0" />
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                        <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                      </svg>
+                    )}
                     Сгенерировать описание
                   </button>
                 )}
@@ -562,22 +571,31 @@ export default function DocumentPage() {
                 </h3>
                 {doc.fields.some(f => !f.description || f.description === '—' || f.description.trim() === '') && (
                   <button
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1]"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1] disabled:opacity-60 disabled:cursor-default"
                     style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
+                    disabled={generatingFieldDescs}
                     onClick={() => {
-                      const suggestions = {};
-                      doc.fields.forEach((f, idx) => {
-                        if (!f.description || f.description === '—' || f.description.trim() === '') {
-                          suggestions[idx] = generateFieldDescription(f.name);
-                        }
-                      });
-                      setSuggestedDescriptions(suggestions);
+                      setGeneratingFieldDescs(true);
+                      setTimeout(() => {
+                        const suggestions = {};
+                        doc.fields.forEach((f, idx) => {
+                          if (!f.description || f.description === '—' || f.description.trim() === '') {
+                            suggestions[idx] = generateFieldDescription(f.name);
+                          }
+                        });
+                        setSuggestedDescriptions(suggestions);
+                        setGeneratingFieldDescs(false);
+                      }, 1500);
                     }}
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                      <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
-                      <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
-                    </svg>
+                    {generatingFieldDescs ? (
+                      <span className="inline-block w-4 h-4 border-2 border-[#835de1] border-t-transparent rounded-full animate-spin shrink-0" />
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                        <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                      </svg>
+                    )}
                     Сгенерировать описание
                   </button>
                 )}
@@ -800,20 +818,29 @@ export default function DocumentPage() {
                             <>
                               <WarningTooltip />
                               <button
-                                className="shrink-0 border-none bg-transparent cursor-pointer p-0 flex items-center transition-colors text-[#c4c4c4] hover:text-[#835de1]"
+                                className="shrink-0 border-none bg-transparent cursor-pointer p-0 flex items-center transition-colors text-[#c4c4c4] hover:text-[#835de1] disabled:cursor-default"
                                 title="Сгенерировать описание"
+                                disabled={generatingFieldIndex === realIndex}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setSuggestedDescriptions(prev => ({
-                                    ...prev,
-                                    [realIndex]: generateFieldDescription(row.name),
-                                  }));
+                                  setGeneratingFieldIndex(realIndex);
+                                  setTimeout(() => {
+                                    setSuggestedDescriptions(prev => ({
+                                      ...prev,
+                                      [realIndex]: generateFieldDescription(row.name),
+                                    }));
+                                    setGeneratingFieldIndex(null);
+                                  }, 1500);
                                 }}
                               >
-                                <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
-                                  <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
-                                  <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
-                                </svg>
+                                {generatingFieldIndex === realIndex ? (
+                                  <span className="inline-block w-[18px] h-[18px] border-2 border-[#835de1] border-t-transparent rounded-full animate-spin" />
+                                ) : (
+                                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+                                    <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                                    <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                                  </svg>
+                                )}
                               </button>
                             </>
                           )}
