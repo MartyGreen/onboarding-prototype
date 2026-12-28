@@ -456,7 +456,7 @@ export default function DocumentPage() {
               </div>
               <button
                 className="self-start bg-transparent border-none p-0 cursor-pointer text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] hover:underline"
-                onClick={() => showAlert('Запрос на загрузку в DWH отправлен')}
+                onClick={() => navigate('/uploads/create')}
               >
                 Загрузить в DWH
               </button>
