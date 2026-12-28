@@ -93,7 +93,7 @@ function FreqDropdown({ value, onChange }) {
 
 
 function TableBody({ fields, defaultChecked }) {
-  const [techs, setTechs] = useState(() => defaultChecked ? { 'Greenplum ТБ': true } : {});
+  const [techs, setTechs] = useState(() => ({ 'Greenplum ТБ': true }));
   const [clarif, setClarif] = useState('');
   const [freq, setFreq] = useState('');
   const [fChecks, setFChecks] = useState(() => {
@@ -114,13 +114,12 @@ function TableBody({ fields, defaultChecked }) {
         {TECH_OPTIONS.map((t, i) => {
           const disabled = i > 0;
           return (
-            <button key={t} type="button"
+            <div key={t}
               onClick={() => { if (!disabled) setTechs(p => ({...p, [t]: !p[t]})); }}
-              className={`flex items-center gap-3 py-2 flex-1 ${disabled ? 'cursor-default opacity-50' : 'cursor-pointer'}`}
-              disabled={disabled}>
-              <Chk checked={!!techs[t]} onChange={() => { if (!disabled) setTechs(p => ({...p, [t]: !p[t]})); }} />
+              className={`flex items-center gap-3 py-2 flex-1 ${disabled ? 'cursor-default opacity-50' : 'cursor-pointer'}`}>
+              <Chk checked={!!techs[t]} onChange={() => {}} />
               <span className={`text-sm leading-[18px] tracking-[0.14px] ${disabled ? 'text-[#949494]' : 'text-[#191919]'}`}>{t}</span>
-            </button>
+            </div>
           );
         })}
       </div>
