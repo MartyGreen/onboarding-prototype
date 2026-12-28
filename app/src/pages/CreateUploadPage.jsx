@@ -6,6 +6,39 @@ const MAIN_TABLE_ID = '3';
 const TECH_OPTIONS = ['Greenplum ТБ', 'Greenplum АО', 'ClickHouse WA', 'Oracle'];
 const FREQ_OPTIONS = ['Ежедневно', 'Еженедельно', 'Ежемесячно', 'Ежеквартально', 'По запросу'];
 
+const OTHER_TABLE_FIELDS = {
+  ot1: [
+    { name: 'client_id', type: 'bigint', description: '' },
+    { name: 'client_name', type: 'character varying(255)', description: '' },
+    { name: 'registration_date', type: 'date', description: '' },
+    { name: 'status', type: 'character varying(30)', description: '' },
+  ],
+  ot2: [
+    { name: 'bable_id', type: 'integer', description: '' },
+    { name: 'title', type: 'character varying(100)', description: '' },
+    { name: 'created_at', type: 'timestamp without time zone', description: '' },
+  ],
+  ot3: [
+    { name: 'record_id', type: 'bigint', description: '' },
+    { name: 'source_system', type: 'character varying(50)', description: '' },
+    { name: 'payload', type: 'jsonb', description: '' },
+    { name: 'processed_at', type: 'timestamp without time zone', description: '' },
+    { name: 'is_valid', type: 'boolean', description: '' },
+  ],
+  ot4: [
+    { name: 'doc_number', type: 'character varying(20)', description: '' },
+    { name: 'doc_type', type: 'character varying(50)', description: '' },
+    { name: 'counterparty', type: 'character varying(255)', description: '' },
+    { name: 'amount', type: 'numeric(18,2)', description: '' },
+    { name: 'sign_date', type: 'date', description: '' },
+  ],
+  ot5: [
+    { name: 'customer_code', type: 'character varying(15)', description: '' },
+    { name: 'inn', type: 'character varying(12)', description: '' },
+    { name: 'region', type: 'character varying(100)', description: '' },
+  ],
+};
+
 function Toggle({ checked, onChange }) {
   return (
     <button type="button" onClick={() => onChange(!checked)}
@@ -59,12 +92,84 @@ function FreqDropdown({ value, onChange }) {
 }
 
 
+function TableBody({ fields, defaultChecked }) {
+  const [techs, setTechs] = useState(() => defaultChecked ? { 'Greenplum ТБ': true } : {});
+  const [clarif, setClarif] = useState('');
+  const [freq, setFreq] = useState('');
+  const [fChecks, setFChecks] = useState(() => {
+    const o = {}; fields.forEach(f => { o[f.name] = !!defaultChecked; }); return o;
+  });
+  const [allF, setAllF] = useState(!!defaultChecked);
+  const toggleField = n => {
+    setFChecks(p => { const x = { ...p, [n]: !p[n] }; setAllF(fields.every(f => x[f.name])); return x; });
+  };
+  const toggleAll = () => {
+    const v = !allF; setAllF(v);
+    setFChecks(() => { const o = {}; fields.forEach(f => { o[f.name] = v; }); return o; });
+  };
+  return (
+    <>
+      <div className="flex items-center flex-wrap">
+        {TECH_OPTIONS.map(t => (
+          <button key={t} type="button" onClick={() => setTechs(p => ({...p, [t]: !p[t]}))}
+            className="flex items-center gap-3 py-2 cursor-pointer min-w-[170px]">
+            <Chk checked={!!techs[t]} onChange={() => setTechs(p => ({...p, [t]: !p[t]}))} />
+            <span className="text-sm text-[#191919] leading-[18px] tracking-[0.14px]">{t}</span>
+          </button>
+        ))}
+      </div>
+      <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[80px] flex flex-col">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Уточнение</span>
+          <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
+            {String(clarif.length).padStart(2,'0')}/{String(0).padStart(2,'0')}
+          </span>
+        </div>
+        <textarea value={clarif} onChange={e => setClarif(e.target.value)} placeholder="Если надо"
+          className="flex-1 bg-transparent resize-none text-sm leading-[18px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
+          style={{ fontFamily: 'inherit' }} rows={2} />
+      </div>
+      <FreqDropdown value={freq} onChange={setFreq} />
+      <div className="flex flex-col rounded-xl overflow-hidden">
+        <div className="flex items-center gap-0.5">
+          <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 h-10">
+            <Chk checked={allF} onChange={toggleAll} />
+          </div>
+          <div className="bg-[rgba(25,25,25,0.05)] flex items-center gap-2 px-4 h-10 w-[220px] shrink-0">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path d="M5 12L1 8L5 4M11 4L15 8L11 12" stroke="#191919" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Название</span>
+          </div>
+          <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 h-10">
+            <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Описание</span>
+          </div>
+        </div>
+        {fields.map(f => (
+          <div key={f.name} className="flex items-stretch gap-0.5 mt-0.5">
+            <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 min-h-[52px]">
+              <Chk checked={!!fChecks[f.name]} onChange={() => toggleField(f.name)} />
+            </div>
+            <div className="bg-[rgba(25,25,25,0.05)] flex flex-col justify-center px-4 py-2 w-[220px] shrink-0 min-h-[52px]">
+              <span className="text-sm font-medium text-[#191919] leading-[18px]">{f.name}</span>
+              <span className="text-xs text-[#676767] leading-[15px]">{f.type}</span>
+            </div>
+            <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 py-2 min-h-[52px]">
+              <span className="text-sm text-[#191919] leading-[18px]">{f.description || ''}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+
 export default function CreateUploadPage() {
   const navigate = useNavigate();
   const { documents } = useDocuments();
   const mainDoc = documents.find(d => d.id === MAIN_TABLE_ID);
-  const mainFields = mainDoc?.fields || [];
-  const displayFields = mainFields.slice(0, 6);
+  const mainFields = (mainDoc?.fields || []).slice(0, 6);
 
   const otherTables = useMemo(() => [
     { name: 'public.table_cline', id: 'ot1' },
@@ -76,13 +181,6 @@ export default function CreateUploadPage() {
 
   const [comment, setComment] = useState('');
   const [mainOn, setMainOn] = useState(true);
-  const [techs, setTechs] = useState({ 'Greenplum ТБ': true });
-  const [clarif, setClarif] = useState('');
-  const [freq, setFreq] = useState('');
-  const [fChecks, setFChecks] = useState(() => {
-    const o = {}; mainFields.forEach(f => { o[f.name] = true; }); return o;
-  });
-  const [allF, setAllF] = useState(true);
   const [oToggles, setOToggles] = useState(() => {
     const o = {}; otherTables.forEach(t => { o[t.id] = false; }); return o;
   });
@@ -93,21 +191,6 @@ export default function CreateUploadPage() {
     const q = search.toLowerCase();
     return otherTables.filter(t => t.name.toLowerCase().includes(q));
   }, [otherTables, search]);
-
-  const toggleField = n => {
-    setFChecks(p => {
-      const x = { ...p, [n]: !p[n] };
-      setAllF(mainFields.every(f => x[f.name]));
-      return x;
-    });
-  };
-  const toggleAll = () => {
-    const v = !allF; setAllF(v);
-    setFChecks(() => {
-      const o = {}; mainFields.forEach(f => { o[f.name] = v; }); return o;
-    });
-  };
-
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -144,73 +227,14 @@ export default function CreateUploadPage() {
           </div>
 
 
-
           {/* Main table section */}
           <div className="flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">public.table333</span>
               <Toggle checked={mainOn} onChange={setMainOn} />
             </div>
-            {mainOn && (<>
-              <div className="flex items-center flex-wrap">
-                {TECH_OPTIONS.map(t => (
-                  <button key={t} type="button"
-                    onClick={() => setTechs(p => ({...p, [t]: !p[t]}))}
-                    className="flex items-center gap-3 py-2 cursor-pointer min-w-[170px]">
-                    <Chk checked={!!techs[t]} onChange={() => setTechs(p => ({...p, [t]: !p[t]}))} />
-                    <span className="text-sm text-[#191919] leading-[18px] tracking-[0.14px]">{t}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[80px] flex flex-col">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Уточнение</span>
-                  <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
-                    {String(clarif.length).padStart(2,'0')}/{String(0).padStart(2,'0')}
-                  </span>
-                </div>
-                <textarea value={clarif} onChange={e => setClarif(e.target.value)}
-                  placeholder="Если надо"
-                  className="flex-1 bg-transparent resize-none text-sm leading-[18px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
-                  style={{ fontFamily: 'inherit' }}
-                  rows={2} />
-              </div>
-              <FreqDropdown value={freq} onChange={setFreq} />
-              {/* Fields table */}
-              <div className="flex flex-col rounded-xl overflow-hidden">
-                <div className="flex items-center gap-0.5">
-                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 h-10">
-                    <Chk checked={allF} onChange={toggleAll} />
-                  </div>
-                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center gap-2 px-4 h-10 w-[220px] shrink-0">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                      <path d="M5 12L1 8L5 4M11 4L15 8L11 12" stroke="#191919" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Название</span>
-                  </div>
-                  <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 h-10">
-                    <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Описание</span>
-                  </div>
-                </div>
-                {displayFields.map(f => (
-                  <div key={f.name} className="flex items-stretch gap-0.5 mt-0.5">
-                    <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 min-h-[52px]">
-                      <Chk checked={!!fChecks[f.name]} onChange={() => toggleField(f.name)} />
-                    </div>
-                    <div className="bg-[rgba(25,25,25,0.05)] flex flex-col justify-center px-4 py-2 w-[220px] shrink-0 min-h-[52px]">
-                      <span className="text-sm font-medium text-[#191919] leading-[18px]">{f.name}</span>
-                      <span className="text-xs text-[#676767] leading-[15px]">{f.type}</span>
-                    </div>
-                    <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 py-2 min-h-[52px]">
-                      <span className="text-sm text-[#191919] leading-[18px]">{f.description || ''}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>)}
+            {mainOn && <TableBody fields={mainFields} defaultChecked />}
           </div>
-
-
 
           {/* Other tables */}
           <div className="flex flex-col gap-0">
@@ -227,9 +251,16 @@ export default function CreateUploadPage() {
 
             <div className="flex flex-col">
               {filtered.map(t => (
-                <div key={t.id} className="flex items-center justify-between px-5 py-4 border-b border-[rgba(25,25,25,0.08)]">
-                  <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
-                  <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
+                <div key={t.id} className="flex flex-col border-b border-[rgba(25,25,25,0.08)]">
+                  <div className="flex items-center justify-between px-5 py-4">
+                    <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
+                    <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
+                  </div>
+                  {oToggles[t.id] && (
+                    <div className="flex flex-col gap-5 px-5 pb-5">
+                      <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
