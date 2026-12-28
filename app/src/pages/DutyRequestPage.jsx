@@ -1,0 +1,308 @@
+import React, { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+
+/* ───────── mock data ───────── */
+const mockRequest = {
+  id: 'DWH_INIT_1',
+  comment: 'Основной комментарий который оставил заказчик.',
+  table: 'public.table333',
+  status: 'Не назначена',
+  author: 'Бесстрашный исследователь',
+  createdAt: 'минуту назад',
+  jira: { key: 'DEVEXP:22', label: 'В работе' },
+  dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
+  columns: [
+    { name: 'client_id', type: 'bigint', description: 'Идентификатор клиента' },
+    { name: 'client_name', type: 'character varying(255)', description: 'На ежегодную актуализацию данных клиента в ЭДО' },
+    { name: 'registration_date', type: 'date', description: 'Дата регистрации клиента' },
+    { name: 'status', type: 'character varying(30)', description: 'Статус пользователя из Слака' },
+    { name: 'tow_code', type: 'character varying(15)', description: 'На ежегодную актуализацию данных клиента' },
+  ],
+  keys: [
+    { name: 'pk_client_id', type: 'PRIMARY KEY', columns: 'client_id' },
+    { name: 'idx_client_name', type: 'INDEX', columns: 'client_name' },
+  ],
+  totalColumns: 120,
+};
+
+/* ───────── DutyRequestPage ───────── */
+export default function DutyRequestPage() {
+  const navigate = useNavigate();
+  const { requestId } = useParams();
+  const req = mockRequest;
+
+  const [activeTab, setActiveTab] = useState('columns');
+  const [assigned, setAssigned] = useState(false);
+  const [showAllColumns, setShowAllColumns] = useState(false);
+
+  const displayedColumns = showAllColumns ? req.columns : req.columns.slice(0, 4);
+
+  return (
+    <div className="flex-1 flex flex-col overflow-y-auto">
+      <div className="flex pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
+        {/* Left Column */}
+        <div className="flex-1 flex justify-center min-w-0">
+          <div className="flex flex-col gap-6 w-full max-w-[900px]">
+            {/* Header */}
+            <header className="flex items-center gap-4">
+              <button
+                onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/uploads')}
+                className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors shrink-0"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M12.5 15L7.5 10L12.5 5" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              <h1 className="m-0 truncate" style={{ fontWeight: 500, fontSize: 30, lineHeight: '36px', letterSpacing: '-0.3px', color: '#191919' }}>
+                {req.id}
+              </h1>
+            </header>
+            {/* Comment card */}
+            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-8 py-5">
+              <h3 className="text-lg font-medium leading-[22px] text-[#191919] py-2 mb-1" style={{ fontFamily: 'var(--font-extended)' }}>
+                Комментарий
+              </h3>
+              <p className="text-base leading-5 tracking-[0.16px] text-[#191919] m-0 whitespace-pre-wrap">
+                {req.comment}
+              </p>
+            </div>
+            {/* Table card */}
+            <TableCard
+              req={req}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              assigned={assigned}
+              setAssigned={setAssigned}
+              showAllColumns={showAllColumns}
+              setShowAllColumns={setShowAllColumns}
+              displayedColumns={displayedColumns}
+            />
+          </div>
+        </div>
+        {/* Right Column */}
+        <RightPanel req={req} onReject={() => navigate(-1)} />
+      </div>
+    </div>
+  );
+}
+
+
+/* ───────── TableCard ───────── */
+function TableCard({ req, activeTab, setActiveTab, assigned, setAssigned, showAllColumns, setShowAllColumns, displayedColumns }) {
+  return (
+    <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] pt-[14px] pb-5 px-5">
+      {/* Table name + status tag */}
+      <div className="flex items-center gap-4 py-3">
+        <span className="flex-1 text-lg font-medium leading-[22px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
+          {req.table}
+        </span>
+        <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-[#eee] text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919] whitespace-nowrap">
+          {assigned ? 'Назначена' : req.status}
+        </span>
+      </div>
+      {/* Assign / Assigned */}
+      {!assigned ? (
+        <button
+          onClick={() => setAssigned(true)}
+          className="flex items-center justify-center h-10 px-3 rounded-lg bg-[#191919] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors mb-4"
+        >
+          Назначить на себя
+        </button>
+      ) : (
+        <div className="flex items-center gap-2 mb-4">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="7" fill="#5cad9a"/>
+            <path d="M5 8L7 10L11 6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <span className="text-sm font-medium text-[#5cad9a] leading-[18px]">Назначено на вас</span>
+        </div>
+      )}
+      {/* Description */}
+      <div className="flex items-start gap-3 py-2">
+        <div className="flex-1 flex flex-col gap-[2px]">
+          <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Описание</span>
+          <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">
+            Таблица с данными клиентов для загрузки в DWH
+          </span>
+        </div>
+      </div>
+      {/* Tabs */}
+      <div className="flex items-center gap-1 mt-4 mb-4">
+        <button
+          onClick={() => setActiveTab('columns')}
+          className={`flex items-center gap-1.5 h-10 px-4 rounded-xl text-sm font-medium leading-[18px] tracking-[0.14px] cursor-pointer transition-colors ${
+            activeTab === 'columns'
+              ? 'border-[1.4px] border-[#191919] bg-transparent text-[#191919]'
+              : 'border-[1.4px] border-transparent bg-[rgba(25,25,25,0.05)] text-[#c8c8c8] hover:bg-[rgba(25,25,25,0.1)]'
+          }`}
+        >
+          Колонки
+          <span className={`inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-xs font-semibold leading-[15px] ${
+            activeTab === 'columns' ? 'bg-[#191919] text-white' : 'bg-[#aeaeae] text-white'
+          }`}>
+            {req.totalColumns}
+          </span>
+        </button>
+        <button
+          onClick={() => setActiveTab('keys')}
+          className={`h-10 px-4 rounded-xl text-sm font-medium leading-[18px] tracking-[0.14px] cursor-pointer transition-colors ${
+            activeTab === 'keys'
+              ? 'border-[1.4px] border-[#191919] bg-transparent text-[#191919]'
+              : 'border-[1.4px] border-transparent bg-[rgba(25,25,25,0.05)] text-[#c8c8c8] hover:bg-[rgba(25,25,25,0.1)]'
+          }`}
+        >
+          Ключи
+        </button>
+      </div>
+      {/* Columns table */}
+      {activeTab === 'columns' && (
+        <ColumnsTable columns={displayedColumns} totalColumns={req.totalColumns} showAll={showAllColumns} onShowAll={() => setShowAllColumns(true)} />
+      )}
+      {/* Keys table */}
+      {activeTab === 'keys' && <KeysTable keys={req.keys} />}
+    </div>
+  );
+}
+
+
+/* ───────── ColumnsTable ───────── */
+function ColumnsTable({ columns, totalColumns, showAll, onShowAll }) {
+  return (
+    <div className="flex flex-col rounded-xl overflow-hidden">
+      <div className="flex gap-0.5 items-center overflow-hidden rounded-t-xl">
+        <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2">
+          <span className="text-xs font-semibold leading-[15px] tracking-[0.12px] text-[#676767]">Название</span>
+        </div>
+        <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2">
+          <span className="text-xs font-semibold leading-[15px] tracking-[0.12px] text-[#676767]">Описание</span>
+        </div>
+      </div>
+      {columns.map((col, idx) => (
+        <div key={idx} className="flex gap-0.5 mt-0.5">
+          <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2.5 flex flex-col gap-[2px]">
+            <span className="text-base leading-5 tracking-[0.16px] text-[#949494]">{col.name}</span>
+            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">{col.type}</span>
+          </div>
+          <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2.5 flex items-center">
+            <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{col.description}</span>
+          </div>
+        </div>
+      ))}
+      {!showAll && totalColumns > 4 && (
+        <div
+          className="flex items-center justify-center gap-3 py-4 mt-0.5 bg-[rgba(25,25,25,0.05)] rounded-b-xl cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors"
+          onClick={onShowAll}
+        >
+          <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#835de1]">
+            Показать все ({totalColumns})
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ───────── KeysTable ───────── */
+function KeysTable({ keys }) {
+  return (
+    <div className="flex flex-col rounded-xl overflow-hidden">
+      <div className="flex gap-0.5 items-center overflow-hidden rounded-t-xl">
+        <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2">
+          <span className="text-xs font-semibold leading-[15px] tracking-[0.12px] text-[#676767]">Название</span>
+        </div>
+        <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2">
+          <span className="text-xs font-semibold leading-[15px] tracking-[0.12px] text-[#676767]">Колонки</span>
+        </div>
+      </div>
+      {keys.map((k, idx) => (
+        <div key={idx} className="flex gap-0.5 mt-0.5">
+          <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2.5 flex flex-col gap-[2px]">
+            <span className="text-base leading-5 tracking-[0.16px] text-[#949494]">{k.name}</span>
+            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">{k.type}</span>
+          </div>
+          <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2.5 flex items-center">
+            <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{k.columns}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
+/* ───────── RightPanel ───────── */
+function RightPanel({ req, onReject }) {
+  return (
+    <div className="w-[280px] shrink-0 flex flex-col gap-4 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto ml-8">
+      {/* Reject button */}
+      <button
+        onClick={onReject}
+        className="w-full h-10 rounded-lg bg-[#191919] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors"
+      >
+        Отклонить заявку
+      </button>
+
+      {/* Duty officer info */}
+      <div className="flex items-center gap-3 py-2">
+        <div className="w-10 h-10 shrink-0 rounded-[14px] overflow-hidden bg-[#F2C94C] flex items-center justify-center">
+          <span className="text-base font-semibold text-white">ДМ</span>
+        </div>
+        <div className="flex-1 flex flex-col gap-[2px] min-w-0">
+          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919] truncate">
+            {req.dutyOfficer.name}
+          </span>
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">
+            {req.dutyOfficer.requests} заявка
+          </span>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px bg-[rgba(25,25,25,0.2)]" />
+
+      {/* Info block */}
+      <div className="flex flex-col gap-4">
+        {/* Статус */}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Статус</span>
+          <span
+            className="inline-flex items-center self-start px-2.5 h-5 rounded-md text-xs font-medium leading-[15px] tracking-[0.12px]"
+            style={{ backgroundColor: '#E8A530', color: '#fff' }}
+          >
+            Ожидает
+          </span>
+        </div>
+
+        {/* Автор заявки */}
+        <div className="flex flex-col gap-[2px]">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Автор заявки</span>
+          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">
+            {req.author}
+          </span>
+        </div>
+
+        {/* Дата */}
+        <div className="flex flex-col gap-[2px]">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Когда</span>
+          <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">
+            {req.createdAt}
+          </span>
+        </div>
+
+        {/* Jira */}
+        <div className="flex flex-col gap-[2px]">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Задача в Jira</span>
+          <div className="flex items-center gap-1">
+            <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#835de1] cursor-pointer">
+              {req.jira.key}
+            </span>
+            <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">
+              {' '}– {req.jira.label}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
