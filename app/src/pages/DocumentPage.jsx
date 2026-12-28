@@ -466,7 +466,7 @@ export default function DocumentPage() {
 
           {/* Description Card — always visible */}
           <div
-            className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-8 pt-5 pb-5"
+            className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] p-5"
             style={!doc.descriptionFull ? { border: '2px solid #835de1' } : undefined}
           >
             <div className="flex flex-col gap-3">
@@ -563,7 +563,7 @@ export default function DocumentPage() {
           </div>
 
           {/* Fields Table Card */}
-          <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 pt-2.5 pb-5">
+          <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] p-5">
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="m-0 py-3" style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#191919' }}>
@@ -966,7 +966,7 @@ export default function DocumentPage() {
 
           {/* Discussions Card */}
           {doc.inDwh === false ? (
-            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-5">
+            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="ts-500-l m-0" style={{ color: 'var(--primitive-primary)' }}>
                   Обсуждения
@@ -989,7 +989,7 @@ export default function DocumentPage() {
               </div>
             </div>
           ) : (
-          <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-8">
+          <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <h3 className="ts-500-l m-0" style={{ color: 'var(--primitive-primary)' }}>
@@ -1291,7 +1291,7 @@ export default function DocumentPage() {
 
           {/* Experts Card */}
           {doc.inDwh === false ? (
-            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-5">
+            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] p-5">
               <h3 className="ts-500-l m-0 mb-3" style={{ color: 'var(--primitive-primary)' }}>
                 Эксперты по документу
               </h3>
@@ -1314,7 +1314,7 @@ export default function DocumentPage() {
               </div>
             </div>
           ) : (
-          <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-10">
+          <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] p-5">
             <h3 className="ts-500-l m-0 mb-3" style={{ color: 'var(--primitive-primary)' }}>
               Эксперты по документу
             </h3>
