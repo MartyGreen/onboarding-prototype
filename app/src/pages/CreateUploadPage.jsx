@@ -112,7 +112,7 @@ export default function CreateUploadPage() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-[900px] mx-auto py-14 px-5 flex flex-col gap-6">
+        <div className="max-w-[760px] mx-auto pt-8 pb-28 px-10 flex flex-col gap-8">
 
           {/* Header */}
           <div className="flex items-center gap-4">
@@ -122,87 +122,87 @@ export default function CreateUploadPage() {
                 <path d="M12.5 15L7.5 10L12.5 5" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
-            <h1 className="text-[30px] leading-9 font-medium tracking-[-0.3px] text-[#191919]"
+            <h1 className="text-[28px] leading-9 font-medium tracking-[-0.3px] text-[#191919]"
               style={{ fontFamily: 'var(--font-extended)' }}>Создание загрузки</h1>
           </div>
 
-          {/* Comment card */}
-          <div className="bg-white rounded-[14px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] p-5">
-            <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-3 min-h-[200px] flex flex-col">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
-                  Общий коментарий к заявке
-                </span>
-                <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
-                  {comment.length > 0 ? `${String(comment.length).padStart(2,'0')} / 00` : '00 / 00'}
-                </span>
-              </div>
-              <textarea value={comment} onChange={e => setComment(e.target.value)}
-                placeholder="Текст комментария"
-                className="flex-1 bg-transparent resize-none text-base leading-5 tracking-[0.16px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
-                rows={5} />
+          {/* Comment */}
+          <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[140px] flex flex-col">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
+                Общий коментарий к заявке
+              </span>
+              <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
+                {String(comment.length).padStart(2,'0')}/{String(0).padStart(2,'0')}
+              </span>
             </div>
+            <textarea value={comment} onChange={e => setComment(e.target.value)}
+              placeholder="Текст комментария"
+              className="flex-1 bg-transparent resize-none text-sm leading-[18px] tracking-[0.14px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
+              style={{ fontFamily: 'inherit' }}
+              rows={4} />
           </div>
 
 
 
-          {/* Main table card */}
-          <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] p-5 flex flex-col gap-5">
+          {/* Main table section */}
+          <div className="flex flex-col gap-5">
             <div className="flex items-center justify-between">
-              <span className="text-lg font-medium text-[#191919] leading-[22px]">public.table333</span>
+              <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">public.table333</span>
               <Toggle checked={mainOn} onChange={setMainOn} />
             </div>
             {mainOn && (<>
-              <div className="flex items-center gap-0 flex-wrap">
+              <div className="flex items-center flex-wrap">
                 {TECH_OPTIONS.map(t => (
                   <button key={t} type="button"
                     onClick={() => setTechs(p => ({...p, [t]: !p[t]}))}
-                    className="flex items-center gap-3 py-3 cursor-pointer min-w-[215px]">
+                    className="flex items-center gap-3 py-2 cursor-pointer min-w-[170px]">
                     <Chk checked={!!techs[t]} onChange={() => setTechs(p => ({...p, [t]: !p[t]}))} />
-                    <span className="text-base text-[#191919] leading-5 tracking-[0.16px]">{t}</span>
+                    <span className="text-sm text-[#191919] leading-[18px] tracking-[0.14px]">{t}</span>
                   </button>
                 ))}
               </div>
-              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-3 min-h-[115px] flex flex-col">
-                <div className="flex items-center justify-between mb-2">
+              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 pt-3 pb-4 min-h-[80px] flex flex-col">
+                <div className="flex items-center justify-between mb-1.5">
                   <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Уточнение</span>
-                  <span className="text-xs text-[#676767]">
-                    {clarif.length > 0 ? `${String(clarif.length).padStart(2,'0')} / 00` : '00 / 00'}
+                  <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
+                    {String(clarif.length).padStart(2,'0')}/{String(0).padStart(2,'0')}
                   </span>
                 </div>
                 <textarea value={clarif} onChange={e => setClarif(e.target.value)}
                   placeholder="Если надо"
-                  className="flex-1 bg-transparent resize-none text-base leading-5 text-[#191919] placeholder:text-[#949494] outline-none w-full"
-                  rows={3} />
+                  className="flex-1 bg-transparent resize-none text-sm leading-[18px] text-[#191919] placeholder:text-[#949494] outline-none w-full"
+                  style={{ fontFamily: 'inherit' }}
+                  rows={2} />
               </div>
               <FreqDropdown value={freq} onChange={setFreq} />
               {/* Fields table */}
               <div className="flex flex-col rounded-xl overflow-hidden">
                 <div className="flex items-center gap-0.5">
-                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center px-4 h-12">
+                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 h-10">
                     <Chk checked={allF} onChange={toggleAll} />
                   </div>
-                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center gap-3 px-5 h-12 w-[300px] shrink-0">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <div className="bg-[rgba(25,25,25,0.05)] flex items-center gap-2 px-4 h-10 w-[220px] shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                       <path d="M5 12L1 8L5 4M11 4L15 8L11 12" stroke="#191919" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
-                    <span className="text-xs font-medium text-[#191919]">Название</span>
+                    <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Название</span>
                   </div>
-                  <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-5 h-12">
-                    <span className="text-xs font-medium text-[#191919]">Описание</span>
+                  <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 h-10">
+                    <span className="text-xs font-medium text-[#191919] leading-[15px] tracking-[0.12px]">Описание</span>
                   </div>
                 </div>
                 {displayFields.map(f => (
                   <div key={f.name} className="flex items-stretch gap-0.5 mt-0.5">
-                    <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center px-4 min-h-[60px]">
+                    <div className="bg-[rgba(25,25,25,0.05)] flex items-center justify-center w-14 shrink-0 min-h-[52px]">
                       <Chk checked={!!fChecks[f.name]} onChange={() => toggleField(f.name)} />
                     </div>
-                    <div className="bg-[rgba(25,25,25,0.05)] flex flex-col justify-center px-5 py-2.5 w-[300px] shrink-0 min-h-[60px]">
-                      <span className="text-base text-[#191919] leading-5">{f.name}</span>
-                      <span className="text-sm text-[#676767] leading-[18px]">{f.type}</span>
+                    <div className="bg-[rgba(25,25,25,0.05)] flex flex-col justify-center px-4 py-2 w-[220px] shrink-0 min-h-[52px]">
+                      <span className="text-sm font-medium text-[#191919] leading-[18px]">{f.name}</span>
+                      <span className="text-xs text-[#676767] leading-[15px]">{f.type}</span>
                     </div>
-                    <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-5 py-2.5 min-h-[60px]">
-                      <span className="text-base text-[#191919] leading-5">{f.description || ''}</span>
+                    <div className="bg-[rgba(25,25,25,0.05)] flex-1 flex items-center px-4 py-2 min-h-[52px]">
+                      <span className="text-sm text-[#191919] leading-[18px]">{f.description || ''}</span>
                     </div>
                   </div>
                 ))}
@@ -213,39 +213,40 @@ export default function CreateUploadPage() {
 
 
           {/* Other tables */}
-          <h2 className="text-xl font-medium text-[#191919] leading-6 mt-4">Другие таблицы сервиса</h2>
+          <div className="flex flex-col gap-0">
+            <h2 className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] mb-4">Другие таблицы сервиса</h2>
 
-          <div className="relative">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="absolute left-4 top-1/2 -translate-y-1/2 text-[#949494]">
-              <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5"/>
-              <path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск"
-              className="w-full bg-white rounded-[14px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] pl-12 pr-5 py-4 text-base text-[#191919] placeholder:text-[#949494] outline-none" />
+            <div className="relative mb-3">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" className="absolute left-4 top-1/2 -translate-y-1/2 text-[#949494]">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5"/>
+                <path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск"
+                className="w-full bg-transparent rounded-xl border border-[rgba(25,25,25,0.12)] pl-11 pr-5 py-3 text-sm text-[#191919] placeholder:text-[#949494] outline-none focus:border-[rgba(25,25,25,0.3)] transition-colors" />
+            </div>
+
+            <div className="flex flex-col">
+              {filtered.map(t => (
+                <div key={t.id} className="flex items-center justify-between px-5 py-4 border-b border-[rgba(25,25,25,0.08)]">
+                  <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">{t.name}</span>
+                  <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            {filtered.map(t => (
-              <div key={t.id} className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 py-3.5 flex items-center justify-between">
-                <span className="text-lg font-medium text-[#191919] leading-[22px]">{t.name}</span>
-                <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
-              </div>
-            ))}
-          </div>
-
-          <div className="h-20" />
         </div>
       </div>
 
       {/* Footer */}
-      <div className="sticky bottom-0 bg-white border-t border-[rgba(25,25,25,0.08)] py-4 px-5 z-10">
-        <div className="max-w-[900px] mx-auto flex items-center gap-4 justify-center">
+      <div className="sticky bottom-0 bg-white border-t border-[rgba(25,25,25,0.08)] py-3 px-5 z-10">
+        <div className="max-w-[760px] mx-auto flex items-center gap-3 justify-center">
           <button type="button" onClick={() => navigate(-1)}
-            className="flex-1 max-w-[240px] h-12 rounded-xl border border-[rgba(25,25,25,0.15)] text-base font-medium text-[#191919] hover:bg-[#f5f5f5] transition-colors">
+            className="flex-1 max-w-[220px] h-11 rounded-xl border border-[rgba(25,25,25,0.15)] text-sm font-medium text-[#191919] hover:bg-[#f5f5f5] transition-colors">
             Отменить
           </button>
           <button type="button" onClick={() => { navigate('/uploads'); }}
-            className="flex-1 max-w-[240px] h-12 rounded-xl bg-[#835de1] text-white text-base font-medium hover:bg-[#7249d1] transition-colors">
+            className="flex-1 max-w-[220px] h-11 rounded-xl bg-[#835de1] text-white text-sm font-medium hover:bg-[#7249d1] transition-colors">
             Продолжить
           </button>
         </div>
