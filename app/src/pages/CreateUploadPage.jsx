@@ -316,7 +316,6 @@ export default function CreateUploadPage() {
               updateDocument(DWH_PENDING_DOC_ID, {
                 dwhPending: true,
                 dwhEntries: [
-                  { system: 'ORACLE', table: 'public.table333', status: 'done' },
                   { system: 'GREENPLUM', table: 'DWH_EXPAND_131', status: 'pending' },
                 ],
               });

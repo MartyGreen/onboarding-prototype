@@ -1559,7 +1559,7 @@ export default function DocumentPage() {
                   <div className="bg-white rounded-2xl p-6 w-[400px] flex flex-col gap-5 shadow-xl">
                     <h3 className="m-0 text-lg font-semibold text-[#191919] leading-6">Отменить заявку?</h3>
                     <p className="m-0 text-sm text-[#676767] leading-[18px]">
-                      Процесс затягивания будет остановлен. Уже загруженные данные в ORACLE останутся, но затягивание в GREENPLUM не будет завершено.
+                      Процесс затягивания будет остановлен. Затягивание в GREENPLUM не будет завершено.
                     </p>
                     <div className="flex gap-3">
                       <button className="flex-1 h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors" onClick={() => setCancelConfirmOpen(false)}>
