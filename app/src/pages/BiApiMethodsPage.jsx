@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useBiApiMethods } from '../data/BiApiMethodsContext';
 
 const statusStyles = {
-  'Одобрен': { color: '#5cad9a', borderColor: '#5cad9a' },
-  'На проверке': { color: '#949494', borderColor: '#949494' },
-  'Отклонён': { color: '#d84d4d', borderColor: '#d84d4d' },
+  'Одобрен': { bg: '#ddf8ef', color: '#5cad9a' },
+  'На проверке': { bg: '#e1e1e1', color: '#676767' },
+  'Отклонён': { bg: '#f98e88', color: '#ffffff' },
 };
 
 function CheckCircleIcon() {
@@ -141,8 +141,8 @@ export default function BiApiMethodsPage() {
                 {/* Status */}
                 <div className="flex-1 min-w-[160px] flex items-center pr-6">
                   <span
-                    className="inline-flex items-center justify-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] tracking-[0.14px] border whitespace-nowrap"
-                    style={{ color: style.color, borderColor: style.borderColor }}
+                    className="inline-flex items-center justify-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap"
+                    style={{ backgroundColor: style.bg, color: style.color }}
                   >
                     {method.status}
                   </span>

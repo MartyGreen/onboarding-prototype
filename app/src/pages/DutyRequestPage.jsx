@@ -21,6 +21,13 @@ const fallbackKeys = [
   { name: 'idx_client_name', type: 'INDEX', columns: 'client_name' },
 ];
 
+const requestStatusMap = {
+  pending:  { label: 'Ожидает',       bg: '#FFF3DC', color: '#E8A530' },
+  assigned: { label: 'Назначена',     bg: '#EDE5FB', color: '#835de1' },
+  rejected: { label: 'Отклонена',     bg: '#f98e88', color: '#ffffff' },
+  done:     { label: 'Выполнена',     bg: '#ddf8ef', color: '#5cad9a' },
+};
+
 /* ───────── DutyRequestPage ───────── */
 export default function DutyRequestPage() {
   const navigate = useNavigate();
@@ -36,15 +43,20 @@ export default function DutyRequestPage() {
       }))
     : fallbackTables;
 
+  const rawStatus = ctxRequest?.status || 'pending';
+  const stInfo = requestStatusMap[rawStatus] || requestStatusMap.pending;
+
   const reqMeta = {
     id: ctxRequest?.id || requestId || 'DWH_INIT_1',
     comment: ctxRequest?.comment || 'Основной комментарий который оставил заказчик.',
-    status: ctxRequest ? (ctxRequest.status === 'assigned' ? 'Назначена' : ctxRequest.status === 'rejected' ? 'Отклонена' : 'Не назначена') : 'Не назначена',
+    statusLabel: stInfo.label,
+    statusBg: stInfo.bg,
+    statusColor: stInfo.color,
     author: ctxRequest?.author || 'Бесстрашный исследователь',
     createdAt: ctxRequest?.createdAt || 'минуту назад',
     jira: ctxRequest?.jira || { key: 'DEVEXP:22', label: 'В работе' },
     dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
-    rawStatus: ctxRequest?.status || 'pending',
+    rawStatus,
   };
 
   const [assigned, setAssigned] = useState(reqMeta.rawStatus === 'assigned');
@@ -94,16 +106,21 @@ export default function DutyRequestPage() {
               </p>
             </div>
             {/* Table cards — one per table */}
-            {tables.map((table, idx) => (
+            {tables.map((table, idx) => {
+              const curSt = assigned ? requestStatusMap.assigned : stInfo;
+              return (
               <TableCard
                 key={idx}
                 table={table}
-                statusLabel={assigned ? 'Назначена' : reqMeta.status}
+                statusLabel={curSt.label}
+                statusBg={curSt.bg}
+                statusColor={curSt.color}
                 assigned={assigned}
                 onAssign={handleAssign}
                 showAssignRow={idx === 0}
               />
-            ))}
+              );
+            })}
           </div>
         </div>
         {/* Right Column */}
@@ -115,7 +132,7 @@ export default function DutyRequestPage() {
 
 
 /* ───────── TableCard ───────── */
-function TableCard({ table, statusLabel, assigned, onAssign, showAssignRow }) {
+function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssign, showAssignRow }) {
   const [activeTab, setActiveTab] = useState('columns');
   const [showAll, setShowAll] = useState(false);
 
@@ -130,7 +147,8 @@ function TableCard({ table, statusLabel, assigned, onAssign, showAssignRow }) {
         <span className="flex-1 text-lg font-medium leading-[22px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
           {table.name}
         </span>
-        <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-[#eee] text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919] whitespace-nowrap">
+        <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap"
+          style={{ backgroundColor: statusBg, color: statusColor }}>
           {statusLabel}
         </span>
       </div>
@@ -346,10 +364,10 @@ function RightPanel({ req, onReject }) {
         <div className="flex flex-col gap-1.5">
           <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Статус</span>
           <span
-            className="inline-flex items-center self-start px-2.5 h-5 rounded-md text-xs font-medium leading-[15px] tracking-[0.12px]"
-            style={{ backgroundColor: '#E8A530', color: '#fff' }}
+            className="inline-flex items-center self-start px-2.5 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
+            style={{ backgroundColor: req.statusBg, color: req.statusColor }}
           >
-            Ожидает
+            {req.statusLabel}
           </span>
         </div>
 

@@ -3,9 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useBiApiMethods, circles, holaspiritRoles, dwhRoles, accessLevels } from '../data/BiApiMethodsContext';
 
 const statusStyles = {
-  'Активен': { color: '#5cad9a', borderColor: '#5cad9a' },
-  'На проверке': { color: '#949494', borderColor: '#949494' },
-  'Отклонён': { color: '#d84d4d', borderColor: '#d84d4d' },
+  'Активен': { bg: '#ddf8ef', color: '#5cad9a' },
+  'На проверке': { bg: '#e1e1e1', color: '#676767' },
+  'Отклонён': { bg: '#f98e88', color: '#ffffff' },
 };
 
 const tabs = ['Описание', 'Запросы', 'Роли и доступы', 'Статистика'];
@@ -702,8 +702,8 @@ resp, _ := http.DefaultClient.Do(req)`,
           <div className="flex flex-col gap-2">
             <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
             <span
-              className="inline-flex items-center justify-center self-start px-2 h-6 rounded-md text-sm font-medium leading-[18px] tracking-[0.14px] border whitespace-nowrap"
-              style={{ color: status.color, borderColor: status.borderColor }}
+              className="inline-flex items-center justify-center self-start px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap"
+              style={{ backgroundColor: status.bg, color: status.color }}
             >
               {data.status}
             </span>

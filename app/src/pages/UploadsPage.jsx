@@ -4,22 +4,22 @@ import { useBiApiMethods } from '../data/BiApiMethodsContext';
 import { useRequests } from '../data/RequestsContext';
 
 const methodStatusStyles = {
-  'Одобрен': { color: '#5cad9a', borderColor: '#5cad9a' },
-  'На проверке': { color: '#949494', borderColor: '#949494' },
-  'Отклонён': { color: '#d84d4d', borderColor: '#d84d4d' },
+  'Одобрен': { bg: '#ddf8ef', color: '#5cad9a' },
+  'На проверке': { bg: '#e1e1e1', color: '#676767' },
+  'Отклонён': { bg: '#f98e88', color: '#ffffff' },
 };
 
 const uploadStatusStyles = {
-  'Успешно': { color: '#5cad9a', borderColor: '#5cad9a' },
-  'Загружается': { color: '#835de1', borderColor: '#835de1' },
-  'Ошибка': { color: '#d84d4d', borderColor: '#d84d4d' },
-  'Ожидание': { color: '#949494', borderColor: '#949494' },
+  'Успешно': { bg: '#ddf8ef', color: '#5cad9a' },
+  'Загружается': { bg: '#EDE5FB', color: '#835de1' },
+  'Ошибка': { bg: '#f98e88', color: '#ffffff' },
+  'Ожидание': { bg: '#e1e1e1', color: '#676767' },
 };
 
 const calcStatusStyles = {
-  'Завершён': { color: '#5cad9a', borderColor: '#5cad9a' },
-  'В процессе': { color: '#835de1', borderColor: '#835de1' },
-  'Ошибка': { color: '#d84d4d', borderColor: '#d84d4d' },
+  'Завершён': { bg: '#ddf8ef', color: '#5cad9a' },
+  'В процессе': { bg: '#EDE5FB', color: '#835de1' },
+  'Ошибка': { bg: '#f98e88', color: '#ffffff' },
 };
 
 const mockUploads = [
@@ -288,8 +288,8 @@ function MethodsCard({ topMethods, navigate }) {
                 <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{m.name}</span>
                 <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{m.description}</span>
               </div>
-              <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
-                style={{ color: st.color, borderColor: st.borderColor }}>{m.status}</span>
+              <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0"
+                style={{ backgroundColor: st.bg, color: st.color }}>{m.status}</span>
             </div>);
         })}
       </div>
@@ -318,8 +318,8 @@ function UploadsCard() {
                 <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{u.name}</span>
                 <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{u.size} · {u.date}</span>
               </div>
-              <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
-                style={{ color: st.color, borderColor: st.borderColor }}>{u.status}</span>
+              <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0"
+                style={{ backgroundColor: st.bg, color: st.color }}>{u.status}</span>
             </div>);
         })}
       </div>
@@ -405,8 +405,8 @@ function UploadsTable() {
               <div className="flex-1"><span className="text-base font-medium text-[#676767] leading-5 tracking-[0.16px]">{u.author}</span></div>
               <div className="w-[140px]"><span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">{u.date}</span></div>
               <div className="w-[120px]">
-                <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap"
-                  style={{ color: st.color, borderColor: st.borderColor }}>{u.status}</span>
+                <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap"
+                  style={{ backgroundColor: st.bg, color: st.color }}>{u.status}</span>
               </div>
             </div>);
         })}
@@ -440,8 +440,8 @@ function CalculationsTable() {
               <div className="flex-1"><span className="text-base font-medium text-[#676767] leading-5 tracking-[0.16px]">{c.author}</span></div>
               <div className="w-[160px]"><span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">{c.date}</span></div>
               <div className="w-[120px]">
-                <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap"
-                  style={{ color: st.color, borderColor: st.borderColor }}>{c.status}</span>
+                <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap"
+                  style={{ backgroundColor: st.bg, color: st.color }}>{c.status}</span>
               </div>
             </div>);
         })}
