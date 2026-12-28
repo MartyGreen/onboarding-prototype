@@ -3,12 +3,17 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useRequests } from '../data/RequestsContext';
 
 /* ───────── fallback data (for direct URL access when context is empty) ───────── */
-const fallbackColumns = [
-  { name: 'client_id', type: 'bigint', description: 'Идентификатор клиента' },
-  { name: 'client_name', type: 'character varying(255)', description: 'На ежегодную актуализацию данных клиента в ЭДО' },
-  { name: 'registration_date', type: 'date', description: 'Дата регистрации клиента' },
-  { name: 'status', type: 'character varying(30)', description: 'Статус пользователя из Слака' },
-  { name: 'tow_code', type: 'character varying(15)', description: 'На ежегодную актуализацию данных клиента' },
+const fallbackTables = [
+  {
+    name: 'public.table333',
+    fields: [
+      { name: 'client_id', type: 'bigint', description: 'Идентификатор клиента' },
+      { name: 'client_name', type: 'character varying(255)', description: 'На ежегодную актуализацию данных клиента в ЭДО' },
+      { name: 'registration_date', type: 'date', description: 'Дата регистрации клиента' },
+      { name: 'status', type: 'character varying(30)', description: 'Статус пользователя из Слака' },
+      { name: 'tow_code', type: 'character varying(15)', description: 'На ежегодную актуализацию данных клиента' },
+    ],
+  },
 ];
 
 const fallbackKeys = [
@@ -24,42 +29,25 @@ export default function DutyRequestPage() {
 
   const ctxRequest = getRequest(requestId);
 
-  // Build display data from context or fallback
-  const req = ctxRequest ? {
-    id: ctxRequest.id,
-    comment: ctxRequest.comment || 'Комментарий к заявке не указан.',
-    table: ctxRequest.tables?.[0]?.name || 'public.table333',
-    status: ctxRequest.status === 'assigned' ? 'Назначена' : ctxRequest.status === 'rejected' ? 'Отклонена' : 'Не назначена',
-    author: ctxRequest.author || 'Бесстрашный исследователь',
-    createdAt: ctxRequest.createdAt || 'только что',
-    jira: ctxRequest.jira || { key: 'DEVEXP:22', label: 'В работе' },
+  const tables = ctxRequest?.tables?.length > 0
+    ? ctxRequest.tables.map(t => ({
+        name: t.name,
+        fields: (t.fields || []).map(f => ({ name: f.name, type: f.type, description: f.description || '' })),
+      }))
+    : fallbackTables;
+
+  const reqMeta = {
+    id: ctxRequest?.id || requestId || 'DWH_INIT_1',
+    comment: ctxRequest?.comment || 'Основной комментарий который оставил заказчик.',
+    status: ctxRequest ? (ctxRequest.status === 'assigned' ? 'Назначена' : ctxRequest.status === 'rejected' ? 'Отклонена' : 'Не назначена') : 'Не назначена',
+    author: ctxRequest?.author || 'Бесстрашный исследователь',
+    createdAt: ctxRequest?.createdAt || 'минуту назад',
+    jira: ctxRequest?.jira || { key: 'DEVEXP:22', label: 'В работе' },
     dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
-    columns: ctxRequest.tables?.[0]?.fields?.length > 0
-      ? ctxRequest.tables[0].fields.map(f => ({ name: f.name, type: f.type, description: f.description || '' }))
-      : fallbackColumns,
-    keys: fallbackKeys,
-    totalColumns: ctxRequest.tables?.[0]?.fields?.length || 120,
-    rawStatus: ctxRequest.status,
-  } : {
-    id: requestId || 'DWH_INIT_1',
-    comment: 'Основной комментарий который оставил заказчик.',
-    table: 'public.table333',
-    status: 'Не назначена',
-    author: 'Бесстрашный исследователь',
-    createdAt: 'минуту назад',
-    jira: { key: 'DEVEXP:22', label: 'В работе' },
-    dutyOfficer: { name: 'Дежур Мажорный', requests: 1 },
-    columns: fallbackColumns,
-    keys: fallbackKeys,
-    totalColumns: 120,
-    rawStatus: 'pending',
+    rawStatus: ctxRequest?.status || 'pending',
   };
 
-  const [activeTab, setActiveTab] = useState('columns');
-  const [assigned, setAssigned] = useState(req.rawStatus === 'assigned');
-  const [showAllColumns, setShowAllColumns] = useState(false);
-
-  const displayedColumns = showAllColumns ? req.columns : req.columns.slice(0, 4);
+  const [assigned, setAssigned] = useState(reqMeta.rawStatus === 'assigned');
 
   const handleAssign = () => {
     setAssigned(true);
@@ -93,7 +81,7 @@ export default function DutyRequestPage() {
                 </svg>
               </button>
               <h1 className="m-0 truncate" style={{ fontWeight: 500, fontSize: 30, lineHeight: '36px', letterSpacing: '-0.3px', color: '#191919' }}>
-                {req.id}
+                {reqMeta.id}
               </h1>
             </header>
             {/* Comment card */}
@@ -102,24 +90,24 @@ export default function DutyRequestPage() {
                 Комментарий
               </h3>
               <p className="text-base leading-5 tracking-[0.16px] text-[#191919] m-0 whitespace-pre-wrap">
-                {req.comment}
+                {reqMeta.comment}
               </p>
             </div>
-            {/* Table card */}
-            <TableCard
-              req={req}
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              assigned={assigned}
-              onAssign={handleAssign}
-              showAllColumns={showAllColumns}
-              setShowAllColumns={setShowAllColumns}
-              displayedColumns={displayedColumns}
-            />
+            {/* Table cards — one per table */}
+            {tables.map((table, idx) => (
+              <TableCard
+                key={idx}
+                table={table}
+                statusLabel={assigned ? 'Назначена' : reqMeta.status}
+                assigned={assigned}
+                onAssign={handleAssign}
+                showAssignRow={idx === 0}
+              />
+            ))}
           </div>
         </div>
         {/* Right Column */}
-        <RightPanel req={req} onReject={handleReject} />
+        <RightPanel req={reqMeta} onReject={handleReject} />
       </div>
     </div>
   );
@@ -127,34 +115,44 @@ export default function DutyRequestPage() {
 
 
 /* ───────── TableCard ───────── */
-function TableCard({ req, activeTab, setActiveTab, assigned, onAssign, showAllColumns, setShowAllColumns, displayedColumns }) {
+function TableCard({ table, statusLabel, assigned, onAssign, showAssignRow }) {
+  const [activeTab, setActiveTab] = useState('columns');
+  const [showAll, setShowAll] = useState(false);
+
+  const columns = table.fields;
+  const totalColumns = columns.length;
+  const displayedColumns = showAll ? columns : columns.slice(0, 4);
+  const canToggle = totalColumns > 4;
+
   return (
     <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] pt-[14px] pb-5 px-5">
       {/* Table name + status tag */}
       <div className="flex items-center gap-4 py-3">
         <span className="flex-1 text-lg font-medium leading-[22px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
-          {req.table}
+          {table.name}
         </span>
         <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-[#eee] text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919] whitespace-nowrap">
-          {assigned ? 'Назначена' : req.status}
+          {statusLabel}
         </span>
       </div>
-      {/* Assign / Assigned */}
-      {!assigned ? (
-        <button
-          onClick={onAssign}
-          className="flex items-center justify-center h-10 px-3 rounded-lg bg-[#191919] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors mb-4"
-        >
-          Назначить на себя
-        </button>
-      ) : (
-        <div className="flex items-center gap-2 mb-4">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <circle cx="8" cy="8" r="7" fill="#5cad9a"/>
-            <path d="M5 8L7 10L11 6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          <span className="text-sm font-medium text-[#5cad9a] leading-[18px]">Назначено на вас</span>
-        </div>
+      {/* Assign / Assigned — only on first table card */}
+      {showAssignRow && (
+        !assigned ? (
+          <button
+            onClick={onAssign}
+            className="flex items-center justify-center h-10 px-3 rounded-lg bg-[#191919] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors mb-4"
+          >
+            Назначить на себя
+          </button>
+        ) : (
+          <div className="flex items-center gap-2 mb-4">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" fill="#5cad9a"/>
+              <path d="M5 8L7 10L11 6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            <span className="text-sm font-medium text-[#5cad9a] leading-[18px]">Назначено на вас</span>
+          </div>
+        )
       )}
       {/* Description */}
       <div className="flex items-start gap-3 py-2">
@@ -179,7 +177,7 @@ function TableCard({ req, activeTab, setActiveTab, assigned, onAssign, showAllCo
           <span className={`inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-xs font-semibold leading-[15px] ${
             activeTab === 'columns' ? 'bg-[#191919] text-white' : 'bg-[#aeaeae] text-white'
           }`}>
-            {req.totalColumns}
+            {totalColumns}
           </span>
         </button>
         <button
@@ -195,17 +193,23 @@ function TableCard({ req, activeTab, setActiveTab, assigned, onAssign, showAllCo
       </div>
       {/* Columns table */}
       {activeTab === 'columns' && (
-        <ColumnsTable columns={displayedColumns} totalColumns={req.totalColumns} showAll={showAllColumns} onShowAll={() => setShowAllColumns(true)} />
+        <ColumnsTable
+          columns={displayedColumns}
+          totalColumns={totalColumns}
+          showAll={showAll}
+          canToggle={canToggle}
+          onToggle={() => setShowAll(prev => !prev)}
+        />
       )}
       {/* Keys table */}
-      {activeTab === 'keys' && <KeysTable keys={req.keys} />}
+      {activeTab === 'keys' && <KeysTable keys={fallbackKeys} />}
     </div>
   );
 }
 
 
 /* ───────── ColumnsTable ───────── */
-function ColumnsTable({ columns, totalColumns, showAll, onShowAll }) {
+function ColumnsTable({ columns, totalColumns, showAll, canToggle, onToggle }) {
   return (
     <div className="flex flex-col rounded-xl overflow-hidden">
       <div className="flex gap-0.5 items-center overflow-hidden rounded-t-xl">
@@ -227,13 +231,13 @@ function ColumnsTable({ columns, totalColumns, showAll, onShowAll }) {
           </div>
         </div>
       ))}
-      {!showAll && totalColumns > 4 && (
+      {canToggle && (
         <div
           className="flex items-center justify-center gap-3 py-4 mt-0.5 bg-[rgba(25,25,25,0.05)] rounded-b-xl cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors"
-          onClick={onShowAll}
+          onClick={onToggle}
         >
           <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#835de1]">
-            Показать все ({totalColumns})
+            {showAll ? 'Свернуть' : `Показать все (${totalColumns})`}
           </span>
         </div>
       )}
