@@ -328,8 +328,57 @@ function KeysTable({ keys }) {
 }
 
 
+/* ───────── CellRow (kit Cell pattern) ───────── */
+function CellRow({ icon, iconBg, avatarLabel, title, description, rightAccessory, onClick }) {
+  return (
+    <div
+      className={`flex items-stretch gap-4 w-full${onClick ? ' cursor-pointer' : ''}`}
+      onClick={onClick}
+      style={{ minHeight: 40 }}
+    >
+      {/* Left Accessory */}
+      {(icon || avatarLabel) && (
+        <div className="flex items-center justify-center shrink-0" style={{ minHeight: 40 }}>
+          {avatarLabel ? (
+            <div
+              className="w-10 h-10 rounded-[14px] overflow-hidden flex items-center justify-center"
+              style={{ backgroundColor: iconBg || '#F2C94C' }}
+            >
+              <span className="text-base font-semibold text-white">{avatarLabel}</span>
+            </div>
+          ) : (
+            <div
+              className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0"
+              style={{ backgroundColor: iconBg || 'rgba(25,25,25,0.05)' }}
+            >
+              {typeof icon === 'string' ? (
+                <img src={icon} alt="" className="w-[18px] h-[18px]" />
+              ) : icon}
+            </div>
+          )}
+        </div>
+      )}
+      {/* Content */}
+      <div className="flex flex-col gap-1 flex-1 min-w-0 justify-center">
+        {title && (
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">{title}</span>
+        )}
+        {description}
+      </div>
+      {/* Right Accessory */}
+      {rightAccessory && (
+        <div className="flex items-center justify-center shrink-0" style={{ minHeight: 40 }}>
+          {rightAccessory}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ───────── RightPanel ───────── */
 function RightPanel({ req, onReject }) {
+  const basePath = import.meta.env.BASE_URL;
+
   return (
     <div className="w-[280px] shrink-0 flex flex-col gap-4 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto ml-8">
       {/* Reject button */}
@@ -340,65 +389,88 @@ function RightPanel({ req, onReject }) {
         Отклонить заявку
       </button>
 
-      {/* Duty officer info */}
-      <div className="flex items-center gap-3 py-2">
-        <div className="w-10 h-10 shrink-0 rounded-[14px] overflow-hidden bg-[#F2C94C] flex items-center justify-center">
-          <span className="text-base font-semibold text-white">ДМ</span>
-        </div>
-        <div className="flex-1 flex flex-col gap-[2px] min-w-0">
-          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919] truncate">
-            {req.dutyOfficer.name}
-          </span>
-          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">
-            {req.dutyOfficer.requests} заявка
-          </span>
-        </div>
-      </div>
+      {/* Duty officer — Cell with avatar */}
+      <CellRow
+        avatarLabel="ДМ"
+        iconBg="#F2C94C"
+        title={null}
+        description={
+          <div className="flex flex-col gap-[2px]">
+            <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919] truncate">
+              {req.dutyOfficer.name}
+            </span>
+            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">
+              {req.dutyOfficer.requests} заявка
+            </span>
+          </div>
+        }
+      />
 
       {/* Divider */}
       <div className="h-px bg-[rgba(25,25,25,0.2)]" />
 
-      {/* Info block */}
-      <div className="flex flex-col gap-4">
+      {/* Info block — Cell rows with icons */}
+      <div className="flex flex-col gap-3">
         {/* Статус */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Статус</span>
-          <span
-            className="inline-flex items-center self-start px-2.5 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
-            style={{ backgroundColor: req.statusBg, color: req.statusColor }}
-          >
-            {req.statusLabel}
-          </span>
-        </div>
+        <CellRow
+          icon={`${basePath}assets/icon-check-circle.svg`}
+          iconBg="rgba(92,173,154,0.12)"
+          title="Статус"
+          description={
+            <span
+              className="inline-flex items-center self-start px-2.5 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
+              style={{ backgroundColor: req.statusBg, color: req.statusColor }}
+            >
+              {req.statusLabel}
+            </span>
+          }
+        />
 
         {/* Автор заявки */}
-        <div className="flex flex-col gap-[2px]">
-          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Автор заявки</span>
-          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">
-            {req.author}
-          </span>
-        </div>
+        <CellRow
+          icon={`${basePath}assets/icon-person.svg`}
+          iconBg="rgba(131,93,225,0.1)"
+          title="Автор заявки"
+          description={
+            <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">
+              {req.author}
+            </span>
+          }
+        />
 
         {/* Дата */}
-        <div className="flex flex-col gap-[2px]">
-          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Когда</span>
-          <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">
-            {req.createdAt}
-          </span>
-        </div>
+        <CellRow
+          icon={`${basePath}assets/icon-clock.svg`}
+          iconBg="rgba(25,25,25,0.05)"
+          title="Когда"
+          description={
+            <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">
+              {req.createdAt}
+            </span>
+          }
+        />
 
         {/* Jira */}
-        <div className="flex flex-col gap-[2px]">
-          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Задача в Jira</span>
-          <div className="flex items-center gap-1">
-            <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#835de1] cursor-pointer">
-              {req.jira.key}
-            </span>
-            <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">
-              {' '}– {req.jira.label}
-            </span>
-          </div>
-        </div>
+        <CellRow
+          icon={`${basePath}assets/icon-integration.svg`}
+          iconBg="rgba(131,93,225,0.1)"
+          title="Задача в Jira"
+          description={
+            <div className="flex items-center gap-1">
+              <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">
+                {req.jira.key}
+              </span>
+              <span className="text-sm leading-[18px] tracking-[0.14px] text-[#191919]">
+                – {req.jira.label}
+              </span>
+            </div>
+          }
+          rightAccessory={
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-[#676767]">
+              <path d="M6 4L10 8L6 12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          }
+        />
       </div>
     </div>
   );
