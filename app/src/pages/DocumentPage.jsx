@@ -41,18 +41,18 @@ function SegmentedProgressBar({ segments = [100, 90, 0, 0] }) {
 }
 
 /* Navigator Card — shows DWH pull status with progress bar */
-function DwhStatusNavigator() {
+function DwhStatusNavigator({ complete = false }) {
   return (
     <div className="rounded-[16px] overflow-hidden" style={{ filter: 'drop-shadow(0px 5px 7.5px rgba(0,0,0,0.05))' }}>
       {/* Header */}
       <div className="bg-white px-5 py-[22px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] rounded-t-[16px]">
         <span className="text-xl font-semibold leading-[26px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
-          Статус затягивания данных
+          {complete ? 'Данные затянуты' : 'Статус затягивания данных'}
         </span>
       </div>
       {/* Progress content */}
       <div className="bg-white px-5 pt-4 pb-5">
-        <SegmentedProgressBar segments={[100, 90, 0, 0]} />
+        <SegmentedProgressBar segments={complete ? [100, 100, 100, 100] : [100, 90, 0, 0]} />
       </div>
     </div>
   );
@@ -352,6 +352,11 @@ export default function DocumentPage() {
   const [linksPopupField, setLinksPopupField] = useState(null); // fieldName or null
   const [linksSearch, setLinksSearch] = useState(''); // поиск внутри попапа связей
 
+  // Right column DWH states
+  const [showPreviousRequests, setShowPreviousRequests] = useState(false);
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+
   // Helper: get links for a field in current doc (both directions)
   const getFieldLinks = (fieldName) => {
     if (!fieldLinks) return [];
@@ -501,14 +506,14 @@ export default function DocumentPage() {
         </button>
       </div>
 
-          {/* Navigator — DWH pull status (shown when dwhPending) */}
-          {doc.dwhPending && (
-            <DwhStatusNavigator />
+          {/* Navigator — DWH pull status (shown when dwhPending or dwhComplete) */}
+          {(doc.dwhPending || doc.dwhComplete) && (
+            <DwhStatusNavigator complete={!!doc.dwhComplete} />
           )}
 
           {activeTab === 'description' && (<>
           {/* Contextual Notification — DWH Warning (only for docs not yet in DWH and not pending) */}
-          {doc.inDwh === false && !doc.dwhPending && (
+          {doc.inDwh === false && !doc.dwhPending && !doc.dwhComplete && (
           <div className="flex items-start rounded-xl border border-[rgba(25,25,25,0.2)] px-5">
             <div className="flex items-start pt-3 pr-2.5 shrink-0">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -1453,17 +1458,14 @@ export default function DocumentPage() {
         <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto">
 
           {doc.dwhPending ? (
-            /* ===== DWH PENDING — after upload request submitted ===== */
+            /* ===== DWH PENDING — Затягивание в процессе (Figma variant 3) ===== */
             <>
               {/* Action buttons row */}
               <div className="flex items-center gap-2 justify-end">
                 <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
                   <img src={`${import.meta.env.BASE_URL}assets/icon-refresh.svg`} alt="Refresh" className="w-5 h-5" />
                 </button>
-                <button
-                  onClick={() => navigate(`/document/${id}/edit`)}
-                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
-                >
+                <button onClick={() => navigate(`/document/${id}/edit`)} className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
                   <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="Edit" className="w-5 h-5" />
                 </button>
                 <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
@@ -1471,40 +1473,53 @@ export default function DocumentPage() {
                 </button>
               </div>
 
-              {/* DWH info block */}
-              <div className="flex flex-col gap-[10px]">
-                <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767] py-2">
-                  Наличие в DWH
-                </span>
-                <div className="flex flex-col gap-[2px]">
-                  <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">
-                    GREENPLUM
-                  </span>
-                  <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">
-                    DWH_EXPAND_131
-                  </span>
+              {/* DWH entries info block */}
+              <div className="flex flex-col pt-2">
+                <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767] py-2">Наличие в DWH</span>
+                <div className="flex flex-col">
+                  {(doc.dwhEntries || []).map((entry, idx) => (
+                    <div key={idx} className="flex items-center gap-3 py-2">
+                      <div className="flex-1 flex flex-col gap-[2px]">
+                        <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">{entry.system}</span>
+                        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">{entry.table}</span>
+                      </div>
+                      <div className="flex items-center justify-center w-5 h-5 shrink-0">
+                        {entry.status === 'done' ? (
+                          <img src={`${import.meta.env.BASE_URL}assets/icon-checkmark-circle.svg`} alt="Done" className="w-5 h-5" />
+                        ) : entry.status === 'pending' ? (
+                          <img src={`${import.meta.env.BASE_URL}assets/icon-watch.svg`} alt="Pending" className="w-5 h-5" />
+                        ) : (
+                          <img src={`${import.meta.env.BASE_URL}assets/icon-minus-circle.svg`} alt="None" className="w-5 h-5" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Button — Затянуть ещё раз */}
-              <div className="flex flex-col gap-3">
-                <button
-                  className="w-full h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
-                  onClick={() => navigate('/uploads/create')}
-                >
-                  Затянуть ещё раз
-                </button>
-
-                {/* Расписание */}
-                <div className="flex items-center gap-3 py-2 cursor-pointer">
-                  <img src={`${import.meta.env.BASE_URL}assets/icon-clock.svg`} alt="" className="w-5 h-5 opacity-60" />
-                  <span className="flex-1 text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">
-                    Расписание
-                  </span>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+              {/* Cancel request button + Schedule */}
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col pb-[14px]">
+                  <button
+                    className="w-full h-10 rounded-xl bg-[#835de1] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#7249d1] transition-colors"
+                    onClick={() => setCancelConfirmOpen(true)}
+                  >
+                    Отменить заявку
+                  </button>
+                </div>
+                {/* Расписание row */}
+                <div className="flex items-center gap-3 py-2 cursor-pointer" onClick={() => setShowSchedule(!showSchedule)}>
+                  <span className="flex-1 text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Расписание</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${showSchedule ? 'rotate-180' : ''}`}>
                     <path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </div>
+                {showSchedule && (
+                  <div className="flex items-center gap-3 py-1 pb-2">
+                    <img src={`${import.meta.env.BASE_URL}assets/icon-clock.svg`} alt="" className="w-5 h-5 opacity-60" />
+                    <span className="text-sm leading-[18px] tracking-[0.14px] text-[#191919]">Ежедневно в 03:00 MSK</span>
+                  </div>
+                )}
               </div>
 
               <div className="h-px bg-[rgba(25,25,25,0.2)]" />
@@ -1535,6 +1550,65 @@ export default function DocumentPage() {
                   <path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </div>
+
+              {/* Cancel confirmation modal */}
+              {cancelConfirmOpen && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
+                  <div className="bg-white rounded-2xl p-6 w-[400px] flex flex-col gap-5 shadow-xl">
+                    <h3 className="m-0 text-lg font-semibold text-[#191919] leading-6">Отменить заявку?</h3>
+                    <p className="m-0 text-sm text-[#676767] leading-[18px]">
+                      Процесс затягивания будет остановлен. Уже загруженные данные в ORACLE останутся, но затягивание в GREENPLUM не будет завершено.
+                    </p>
+                    <div className="flex gap-3">
+                      <button className="flex-1 h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors" onClick={() => setCancelConfirmOpen(false)}>
+                        Нет, оставить
+                      </button>
+                      <button className="flex-1 h-10 rounded-xl bg-[#d74b4b] text-white text-sm font-medium border-none cursor-pointer hover:bg-[#c23e3e] transition-colors" onClick={() => { setCancelConfirmOpen(false); updateDocument(id, { dwhPending: false, dwhEntries: (doc.dwhEntries || []).filter(e => e.status === 'done') }); showAlert('Заявка на затягивание отменена'); }}>
+                        Да, отменить
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : doc.dwhComplete ? (
+            /* ===== DWH COMPLETE — Готово (Figma variant 5) ===== */
+            <>
+              <div className="flex items-center gap-2 justify-end">
+                <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"><img src={`${import.meta.env.BASE_URL}assets/icon-refresh.svg`} alt="" className="w-5 h-5" /></button>
+                <button onClick={() => navigate(`/document/${id}/edit`)} className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"><img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="" className="w-5 h-5" /></button>
+                <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"><img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="" className="w-5 h-5" /></button>
+              </div>
+              <div className="flex flex-col pt-2">
+                <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767] py-2">Наличие в DWH</span>
+                <div className="flex flex-col">
+                  {(doc.dwhEntries || []).map((entry, idx) => (
+                    <div key={idx} className="flex items-center gap-3 py-2">
+                      <div className="flex-1 flex flex-col gap-[2px]">
+                        <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">{entry.system}</span>
+                        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">{entry.table}</span>
+                      </div>
+                      <img src={`${import.meta.env.BASE_URL}assets/icon-checkmark-circle.svg`} alt="Done" className="w-5 h-5 shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="pb-[14px]"><button className="w-full h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors" onClick={() => navigate('/uploads/create')}>Затянуть ещё раз</button></div>
+                <div className="flex items-center gap-3 py-2 cursor-pointer" onClick={() => setShowPreviousRequests(!showPreviousRequests)}>
+                  <span className="flex-1 text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Предыдущие заявки</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${showPreviousRequests ? 'rotate-180' : ''}`}><path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </div>
+                {showPreviousRequests && (<div className="flex flex-col gap-1 pb-2">
+                  <div className="flex items-center gap-3 py-1.5"><div className="flex-1 flex flex-col gap-[1px]"><span className="text-sm font-medium text-[#191919]">Заявка #1024</span><span className="text-xs text-[#676767]">12.11.2026 — Выполнена</span></div><span className="inline-flex items-center px-1.5 h-[18px] rounded text-[11px] font-medium" style={{ backgroundColor: 'rgba(92,173,154,0.15)', color: '#5cad9a' }}>OK</span></div>
+                  <div className="flex items-center gap-3 py-1.5"><div className="flex-1 flex flex-col gap-[1px]"><span className="text-sm font-medium text-[#191919]">Заявка #985</span><span className="text-xs text-[#676767]">01.11.2026 — Отклонена</span></div><span className="inline-flex items-center px-1.5 h-[18px] rounded text-[11px] font-medium" style={{ backgroundColor: 'rgba(215,75,75,0.15)', color: '#d74b4b' }}>Откл.</span></div>
+                </div>)}
+              </div>
+              <div className="h-px bg-[rgba(25,25,25,0.2)]" />
+              <div className="flex flex-col gap-0.5"><span className="text-xs font-medium text-[#676767]">Создано</span><span className="text-sm font-medium text-[#191919]">{doc.createdAt || '24.11.2026'}</span></div>
+              <div><span className="inline-flex items-center px-2 h-5 rounded-md text-xs font-medium" style={{ backgroundColor: '#5cad9a', color: '#fff' }}>Опубликовано</span></div>
+              <div className="h-px bg-[rgba(25,25,25,0.2)]" />
+              <div className="flex items-center gap-3 py-2"><div className="flex-1 flex flex-col gap-[2px]"><span className="text-sm font-medium text-[#191919]">Частота обновления</span><span className="text-sm text-[#676767]">Раз в сутки</span></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0"><path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
             </>
           ) : doc.inDwh === false ? (
             <>
@@ -1566,20 +1640,41 @@ export default function DocumentPage() {
                 </button>
               </div>
 
-              {/* DWH status block (no card background) */}
+              {/* DWH status block */}
               <div className="flex flex-col gap-4">
-                <h4 className="m-0 text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">
-                  Наличие в DWH
-                </h4>
-                <div className="flex items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="8" cy="8" r="6" stroke="#d74b4b" strokeWidth="1.4"/>
-                    <path d="M5.5 5.5L10.5 10.5M10.5 5.5L5.5 10.5" stroke="#d74b4b" strokeWidth="1.4" strokeLinecap="round"/>
-                  </svg>
-                  <span className="text-sm font-medium text-[#d74b4b] leading-[18px] tracking-[0.14px]">
-                    Нет в DWH
-                  </span>
-                </div>
+                <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767] py-2">Наличие в DWH</span>
+                {doc.dwhEntries && doc.dwhEntries.length > 0 ? (
+                  /* Has entries (e.g. ORACLE) but not in GREENPLUM — Figma variant 2 */
+                  <>
+                    <div className="flex flex-col">
+                      {doc.dwhEntries.map((entry, idx) => (
+                        <div key={idx} className="flex items-center gap-3 py-2">
+                          <div className="flex-1 flex flex-col gap-[2px]">
+                            <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">{entry.system}</span>
+                            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">{entry.table}</span>
+                          </div>
+                          <div className="flex items-center justify-center w-5 h-5 shrink-0">
+                            {entry.status === 'done' ? (
+                              <img src={`${import.meta.env.BASE_URL}assets/icon-checkmark-circle.svg`} alt="Done" className="w-5 h-5" />
+                            ) : (
+                              <img src={`${import.meta.env.BASE_URL}assets/icon-minus-circle.svg`} alt="Missing" className="w-5 h-5" />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Не затянут в GREENPLUM</span>
+                  </>
+                ) : (
+                  /* No entries at all — Figma variant 1 */
+                  <div className="flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="6" stroke="#d74b4b" strokeWidth="1.4"/>
+                      <path d="M5.5 5.5L10.5 10.5M10.5 5.5L5.5 10.5" stroke="#d74b4b" strokeWidth="1.4" strokeLinecap="round"/>
+                    </svg>
+                    <span className="text-sm font-medium text-[#d74b4b] leading-[18px] tracking-[0.14px]">Нет в DWH</span>
+                  </div>
+                )}
                 <button
                   className="w-full h-10 rounded-xl bg-[#835de1] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#7249d1] transition-colors"
                   onClick={() => navigate('/uploads/create')}

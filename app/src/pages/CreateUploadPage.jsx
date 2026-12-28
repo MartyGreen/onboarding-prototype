@@ -311,7 +311,13 @@ export default function CreateUploadPage() {
             Отменить
           </button>
           <button type="button" onClick={() => {
-              updateDocument(DWH_PENDING_DOC_ID, { dwhPending: true });
+              updateDocument(DWH_PENDING_DOC_ID, {
+                dwhPending: true,
+                dwhEntries: [
+                  { system: 'ORACLE', table: 'public.table333', status: 'done' },
+                  { system: 'GREENPLUM', table: 'DWH_EXPAND_131', status: 'pending' },
+                ],
+              });
               navigate(`/document/${DWH_PENDING_DOC_ID}?submitted=true`);
             }}
             className="w-[335px] h-[50px] rounded-[10px] bg-[#835de1] text-[18px] leading-[22px] font-medium text-white hover:bg-[#7249d1] transition-colors"

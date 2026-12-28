@@ -48,6 +48,7 @@ export const documents = [
     description: 'Справочники параметров по вакансиям',
     descriptionFull: '',
     inDwh: false,
+    dwhEntries: [], // populated at runtime: [{system:'ORACLE',table:'public.table333',status:'done'},{system:'GREENPLUM',table:'DWH_EXPAND_131',status:'pending'}]
     author: 'Алексей Чернышов',
     authorAvatar: 'assets/avatar-boy.jpg',
     database: 'ClickHouse',
