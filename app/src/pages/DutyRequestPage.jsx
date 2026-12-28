@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRequests } from '../data/RequestsContext';
 
@@ -121,7 +121,6 @@ function TableCard({ table, statusLabel, assigned, onAssign, showAssignRow }) {
 
   const columns = table.fields;
   const totalColumns = columns.length;
-  const displayedColumns = showAll ? columns : columns.slice(0, 4);
   const canToggle = totalColumns > 4;
 
   return (
@@ -194,7 +193,7 @@ function TableCard({ table, statusLabel, assigned, onAssign, showAssignRow }) {
       {/* Columns table */}
       {activeTab === 'columns' && (
         <ColumnsTable
-          columns={displayedColumns}
+          allColumns={columns}
           totalColumns={totalColumns}
           showAll={showAll}
           canToggle={canToggle}
@@ -209,9 +208,23 @@ function TableCard({ table, statusLabel, assigned, onAssign, showAssignRow }) {
 
 
 /* ───────── ColumnsTable ───────── */
-function ColumnsTable({ columns, totalColumns, showAll, canToggle, onToggle }) {
+function ColumnsTable({ allColumns, totalColumns, showAll, canToggle, onToggle }) {
+  const visibleColumns = allColumns.slice(0, 4);
+  const hiddenColumns = allColumns.slice(4);
+
+  const hiddenRef = useRef(null);
+  const [measuredH, setMeasuredH] = useState(0);
+
+  /* measure the natural height of the hidden block whenever columns change */
+  useEffect(() => {
+    if (hiddenRef.current) {
+      setMeasuredH(hiddenRef.current.scrollHeight);
+    }
+  }, [hiddenColumns.length]);
+
   return (
     <div className="flex flex-col rounded-xl overflow-hidden">
+      {/* Header */}
       <div className="flex gap-0.5 items-center overflow-hidden rounded-t-xl">
         <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2">
           <span className="text-xs font-semibold leading-[15px] tracking-[0.12px] text-[#676767]">Название</span>
@@ -220,27 +233,51 @@ function ColumnsTable({ columns, totalColumns, showAll, canToggle, onToggle }) {
           <span className="text-xs font-semibold leading-[15px] tracking-[0.12px] text-[#676767]">Описание</span>
         </div>
       </div>
-      {columns.map((col, idx) => (
-        <div key={idx} className="flex gap-0.5 mt-0.5">
-          <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2.5 flex flex-col gap-[2px]">
-            <span className="text-base leading-5 tracking-[0.16px] text-[#949494]">{col.name}</span>
-            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">{col.type}</span>
-          </div>
-          <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2.5 flex items-center">
-            <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{col.description}</span>
-          </div>
-        </div>
+      {/* Always-visible rows */}
+      {visibleColumns.map((col, idx) => (
+        <ColumnRow key={idx} col={col} />
       ))}
+      {/* Animated collapsible rows */}
+      {hiddenColumns.length > 0 && (
+        <div
+          ref={hiddenRef}
+          style={{
+            maxHeight: showAll ? measuredH : 0,
+            overflow: 'hidden',
+            transition: 'max-height 0.35s ease',
+          }}
+        >
+          {hiddenColumns.map((col, idx) => (
+            <ColumnRow key={idx + 4} col={col} />
+          ))}
+        </div>
+      )}
+      {/* Toggle button */}
       {canToggle && (
         <div
           className="flex items-center justify-center gap-3 py-4 mt-0.5 bg-[rgba(25,25,25,0.05)] rounded-b-xl cursor-pointer hover:bg-[rgba(25,25,25,0.08)] transition-colors"
           onClick={onToggle}
         >
           <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#835de1]">
-            {showAll ? 'Свернуть' : `Показать ещё ${totalColumns - columns.length}`}
+            {showAll ? 'Свернуть' : `Показать ещё ${totalColumns - 4}`}
           </span>
         </div>
       )}
+    </div>
+  );
+}
+
+/* single column row — extracted to keep ColumnsTable clean */
+function ColumnRow({ col }) {
+  return (
+    <div className="flex gap-0.5 mt-0.5">
+      <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2.5 flex flex-col gap-[2px]">
+        <span className="text-base leading-5 tracking-[0.16px] text-[#949494]">{col.name}</span>
+        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">{col.type}</span>
+      </div>
+      <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2.5 flex items-center">
+        <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{col.description}</span>
+      </div>
     </div>
   );
 }
