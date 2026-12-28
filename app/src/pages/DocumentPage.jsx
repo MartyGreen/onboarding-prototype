@@ -463,9 +463,10 @@ export default function DocumentPage() {
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
       {/* Content */}
-      <div className="flex gap-8 pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
-        {/* Left Column */}
-        <div className="flex flex-col gap-6 flex-1 min-w-0 max-w-[900px]">
+      <div className="flex pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
+        {/* Left Column — centered in remaining space */}
+        <div className="flex-1 flex justify-center min-w-0">
+          <div className="flex flex-col gap-6 w-full max-w-[900px]">
 
       {/* Header */}
       <header className="flex items-center gap-4">
@@ -1452,10 +1453,11 @@ export default function DocumentPage() {
           {activeTab === 'dependencies' && (
             <DependenciesTabContent doc={doc} />
           )}
+          </div>
         </div>
 
-        {/* Right Column */}
-        <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto">
+        {/* Right Column — pinned to the right */}
+        <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto ml-8">
 
           {doc.dwhPending ? (
             /* ===== DWH PENDING — Затягивание в процессе (Figma variant 3) ===== */
