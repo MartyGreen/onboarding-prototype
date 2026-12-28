@@ -460,16 +460,18 @@ export default function DocumentPage() {
           </div>
           )}
 
-          {/* Describe Document Card — with purple border (only when no description) */}
-          {!doc.descriptionFull && (
+          {/* Description Card — always visible */}
           <div
-            className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-8 pt-5 pb-10"
-            style={{ border: '2px solid #835de1' }}
+            className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-8 pt-5 pb-5"
+            style={!doc.descriptionFull ? { border: '2px solid #835de1' } : undefined}
           >
             <div className="flex flex-col gap-3">
               <h3 className="m-0" style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#191919' }}>
-                Опишите документ
+                Описание таблицы
               </h3>
+
+              {/* AI generate button — only when description is empty */}
+              {!doc.descriptionFull && (
               <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 overflow-hidden">
                 <div
                   className="flex items-center gap-3 cursor-pointer py-[15px]"
@@ -487,13 +489,39 @@ export default function DocumentPage() {
                     <path d="M12 8V16M8 12H16" stroke="#835de1" strokeWidth="1.8" strokeLinecap="round"/>
                   </svg>
                   <span className="text-base font-medium text-[#835de1] leading-5 tracking-[0.16px]">
-                    Создать описание
+                    Сгенерировать описание
+                  </span>
+                </div>
+              </div>
+              )}
+
+              {/* Textarea for description — always visible */}
+              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl overflow-hidden">
+                <div className="flex flex-col px-5 pt-3 min-h-[108px]">
+                  <textarea
+                    key={doc.id + '-' + (doc.descriptionFull || '')}
+                    defaultValue={doc.descriptionFull || ''}
+                    placeholder="Введите описание таблицы..."
+                    className="w-full bg-transparent border-none outline-none text-base text-[#191919] leading-5 tracking-[0.16px] p-0 m-0 resize-none min-h-[80px] placeholder:text-[#949494]"
+                    style={{ fontFamily: 'inherit' }}
+                    onBlur={(e) => {
+                      const val = e.target.value.trim();
+                      if (val !== (doc.descriptionFull || '')) {
+                        updateDocument(doc.id, { descriptionFull: val });
+                        if (val) showAlert('Описание таблицы сохранено');
+                      }
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-end px-5 py-2 relative">
+                  <div className="absolute top-0 left-0 right-0" style={{ height: '0.5px', backgroundColor: 'rgba(25,25,25,0.2)' }} />
+                  <span className="text-xs text-[rgba(25,25,25,0.45)] leading-[15px] tracking-[0.12px] text-right">
+                    {(doc.descriptionFull || '').length} / 5 000
                   </span>
                 </div>
               </div>
             </div>
           </div>
-          )}
 
           {/* Fields Table Card */}
           <div className="bg-white rounded-[20px] shadow-[0px_4px_8px_rgba(0,0,0,0.05)] px-5 pt-2.5 pb-5">
