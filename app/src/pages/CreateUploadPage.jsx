@@ -66,7 +66,7 @@ function FreqDropdown({ value, onChange }) {
   return (
     <div className="relative w-full">
       <button type="button" onClick={() => setOpen(!open)}
-        className="w-full rounded-xl border border-[rgba(25,25,25,0.08)] shadow-[0_1px_4px_rgba(0,0,0,0.04)] px-5 py-3 flex items-center justify-between text-left min-h-[72px]">
+        className="w-full rounded-xl border border-[rgba(25,25,25,0.08)] px-5 py-3 flex items-center justify-between text-left min-h-[72px]">
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Частота загрузки</span>
           <span className={`text-base leading-5 tracking-[0.16px] ${value ? 'text-[#191919]' : 'text-[#949494]'}`}>
@@ -126,7 +126,7 @@ function TableBody({ fields, defaultChecked }) {
       </div>
 
       {/* Clarification */}
-      <div className="rounded-xl border border-[rgba(25,25,25,0.08)] shadow-[0_1px_4px_rgba(0,0,0,0.04)] px-5 pt-3 pb-4 min-h-[100px] flex flex-col">
+      <div className="rounded-xl border border-[rgba(25,25,25,0.08)] px-5 pt-3 pb-4 min-h-[100px] flex flex-col">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px]">Уточнение</span>
           <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
@@ -142,7 +142,7 @@ function TableBody({ fields, defaultChecked }) {
       <FreqDropdown value={freq} onChange={setFreq} />
 
       {/* Fields table */}
-      <div className="rounded-xl border border-[rgba(25,25,25,0.08)] shadow-[0_1px_4px_rgba(0,0,0,0.04)] overflow-hidden">
+      <div className="rounded-xl border border-[rgba(25,25,25,0.08)] overflow-hidden">
         {/* Header */}
         <div className="flex items-center bg-[rgba(25,25,25,0.03)] border-b border-[rgba(25,25,25,0.08)]">
           <div className="flex items-center justify-center w-16 shrink-0 h-11">
