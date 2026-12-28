@@ -465,7 +465,7 @@ export default function DocumentPage() {
       {/* Content */}
       <div className="flex gap-8 pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
         {/* Left Column */}
-        <div className="flex flex-col gap-6 flex-1 min-w-0">
+        <div className="flex flex-col gap-6 flex-1 min-w-0 max-w-[900px]">
 
       {/* Header */}
       <header className="flex items-center gap-4">
