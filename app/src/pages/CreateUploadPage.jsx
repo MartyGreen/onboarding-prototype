@@ -108,7 +108,7 @@ function TableBody({ fields, defaultChecked }) {
     setFChecks(() => { const o = {}; fields.forEach(f => { o[f.name] = v; }); return o; });
   };
   return (
-    <>
+    <div className="flex flex-col gap-[10px]">
       {/* Tech checkboxes — single row, last 3 disabled */}
       <div className="flex items-center">
         {TECH_OPTIONS.map((t, i) => {
@@ -173,7 +173,7 @@ function TableBody({ fields, defaultChecked }) {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -243,7 +243,7 @@ export default function CreateUploadPage() {
 
 
           {/* Main table section */}
-          <div className="bg-white rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] pt-[10px] pb-5 px-5 flex flex-col gap-5">
+          <div className="bg-white rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.05)] pt-[10px] pb-5 px-5 flex flex-col">
             <div className="flex items-center justify-between">
               <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">public.table333</span>
               <Toggle checked={mainOn} onChange={setMainOn} />
@@ -288,7 +288,7 @@ export default function CreateUploadPage() {
                       <Toggle checked={!!oToggles[t.id]} onChange={() => setOToggles(p => ({...p, [t.id]: !p[t.id]}))} />
                     </div>
                     {oToggles[t.id] && (
-                      <div className="flex flex-col gap-5 px-6 pb-6">
+                      <div className="flex flex-col px-6 pb-6">
                         <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} />
                       </div>
                     )}
