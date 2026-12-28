@@ -967,9 +967,17 @@ export default function DocumentPage() {
           {/* Discussions Card */}
           {doc.inDwh === false ? (
             <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-5">
-              <h3 className="ts-500-l m-0 mb-4" style={{ color: 'var(--primitive-primary)' }}>
-                Обсуждения
-              </h3>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="ts-500-l m-0" style={{ color: 'var(--primitive-primary)' }}>
+                  Обсуждения
+                </h3>
+                <span className="text-xs text-[#676767] leading-[15px] tracking-[0.12px]">
+                  Канал: #{doc.name}
+                </span>
+              </div>
+              <p className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] m-0 mb-4">
+                Вопросы и ответы по таблице. Новые темы автоматически отправляются в канал мессенджера с тегом <span className="font-medium text-[#835de1]">#{doc.name}</span>
+              </p>
               <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 w-[300px]">
                 <div
                   className="flex items-center gap-3 cursor-pointer"
