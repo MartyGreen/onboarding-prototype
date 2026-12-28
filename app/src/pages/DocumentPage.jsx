@@ -466,34 +466,31 @@ export default function DocumentPage() {
             style={!doc.descriptionFull ? { border: '2px solid #835de1' } : undefined}
           >
             <div className="flex flex-col gap-3">
-              <h3 className="m-0" style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#191919' }}>
-                Описание таблицы
-              </h3>
-
-              {/* AI generate button — only when description is empty */}
-              {!doc.descriptionFull && (
-              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 overflow-hidden">
-                <div
-                  className="flex items-center gap-3 cursor-pointer py-[15px]"
-                  onClick={() => {
-                    showAlert('ИИ генерирует описание документа...');
-                    setTimeout(() => {
-                      const generatedDesc = `Таблица ${doc.name} содержит данные для аналитических целей. Используется для построения отчётности и витрин данных в DWH.`;
-                      updateDocument(doc.id, { descriptionFull: generatedDesc });
-                      showAlert('Описание документа сгенерировано ИИ');
-                    }, 1500);
-                  }}
-                >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="#835de1" strokeWidth="1.8"/>
-                    <path d="M12 8V16M8 12H16" stroke="#835de1" strokeWidth="1.8" strokeLinecap="round"/>
-                  </svg>
-                  <span className="text-base font-medium text-[#835de1] leading-5 tracking-[0.16px]">
+              <div className="flex items-center justify-between">
+                <h3 className="m-0" style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#191919' }}>
+                  Описание таблицы
+                </h3>
+                {!doc.descriptionFull && (
+                  <button
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1]"
+                    style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
+                    onClick={() => {
+                      showAlert('ИИ генерирует описание документа...');
+                      setTimeout(() => {
+                        const generatedDesc = `Таблица ${doc.name} содержит данные для аналитических целей. Используется для построения отчётности и витрин данных в DWH.`;
+                        updateDocument(doc.id, { descriptionFull: generatedDesc });
+                        showAlert('Описание документа сгенерировано ИИ');
+                      }, 1500);
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                      <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                      <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                    </svg>
                     Сгенерировать описание
-                  </span>
-                </div>
+                  </button>
+                )}
               </div>
-              )}
 
               {/* Textarea for description — always visible */}
               <div className="bg-[rgba(25,25,25,0.05)] rounded-xl overflow-hidden">
