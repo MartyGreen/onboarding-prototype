@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDocuments } from '../data/DocumentsContext';
 
 const MAIN_TABLE_ID = '3';
+const DWH_PENDING_DOC_ID = '1'; // документ с inDwh: false, для которого создаётся заявка
 const TECH_OPTIONS = ['Greenplum ТБ', 'Greenplum АО', 'ClickHouse WA', 'Oracle'];
 const FREQ_OPTIONS = ['Ежедневно', 'Еженедельно', 'Ежемесячно', 'Ежеквартально', 'По запросу'];
 
@@ -180,7 +181,7 @@ function TableBody({ fields, defaultChecked }) {
 
 export default function CreateUploadPage() {
   const navigate = useNavigate();
-  const { documents } = useDocuments();
+  const { documents, updateDocument } = useDocuments();
   const mainDoc = documents.find(d => d.id === MAIN_TABLE_ID);
   const mainFields = (mainDoc?.fields || []).slice(0, 6);
 
@@ -309,7 +310,10 @@ export default function CreateUploadPage() {
             style={{ fontFamily: 'var(--font-extended)' }}>
             Отменить
           </button>
-          <button type="button" onClick={() => { navigate('/uploads'); }}
+          <button type="button" onClick={() => {
+              updateDocument(DWH_PENDING_DOC_ID, { dwhPending: true });
+              navigate(`/document/${DWH_PENDING_DOC_ID}?submitted=true`);
+            }}
             className="w-[335px] h-[50px] rounded-[10px] bg-[#835de1] text-[18px] leading-[22px] font-medium text-white hover:bg-[#7249d1] transition-colors"
             style={{ fontFamily: 'var(--font-extended)' }}>
             Продолжить

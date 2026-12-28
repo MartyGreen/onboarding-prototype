@@ -8,6 +8,56 @@ import { useCollection } from '../data/CollectionContext';
 import SmartSearch from '../components/SmartSearch';
 import DropdownSelect from '../components/DropdownSelect';
 
+/* Segmented Progress Bar — 4-segment progress for DWH pull status */
+function SegmentedProgressBar({ segments = [100, 90, 0, 0] }) {
+  return (
+    <div className="flex flex-col gap-[10px]">
+      <div className="flex gap-[5px] items-start">
+        {segments.map((pct, i) => (
+          <div key={i} className="flex-1 h-1 relative">
+            {/* Track */}
+            <div className="absolute inset-0 bg-[rgba(25,25,25,0.15)] rounded-[6px]" />
+            {/* Fill */}
+            {pct > 0 && (
+              <div
+                className="absolute inset-y-0 left-0 bg-[#835de1] rounded-[6px]"
+                style={{ width: `${pct}%` }}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-[5px] items-start">
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#191919]">Заявка создана</span>
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">·</span>
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Настройка потока</span>
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">·</span>
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Проверка</span>
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">·</span>
+        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Завершено</span>
+      </div>
+    </div>
+  );
+}
+
+/* Navigator Card — shows DWH pull status with progress bar */
+function DwhStatusNavigator() {
+  return (
+    <div className="rounded-[16px] overflow-hidden" style={{ filter: 'drop-shadow(0px 5px 7.5px rgba(0,0,0,0.05))' }}>
+      {/* Header */}
+      <div className="bg-white px-5 py-[22px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] rounded-t-[16px]">
+        <span className="text-xl font-semibold leading-[26px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
+          Статус затягивания данных
+        </span>
+      </div>
+      {/* Progress content */}
+      <div className="bg-white px-5 pt-4 pb-5">
+        <SegmentedProgressBar segments={[100, 90, 0, 0]} />
+      </div>
+    </div>
+  );
+}
+
 /* Dependencies Tab Content Component */
 function DependenciesTabContent({ doc }) {
   const deps = doc.dependencies || [];
@@ -224,6 +274,23 @@ export default function DocumentPage() {
     }
   }, [location.search]);
 
+  // Показ алерта при переходе с ?submitted=true (после отправки заявки)
+  const hasShownSubmittedAlert = useRef(false);
+  React.useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('submitted') === 'true' && !hasShownSubmittedAlert.current) {
+      hasShownSubmittedAlert.current = true;
+      showAlert('Выша заявка на затягивание в обработке');
+      // Убираем ?submitted из URL
+      params.delete('submitted');
+      const newSearch = params.toString();
+      navigate(
+        { pathname: location.pathname, search: newSearch ? `?${newSearch}` : '' },
+        { replace: true }
+      );
+    }
+  }, [location.search, showAlert, navigate, location.pathname]);
+
   // Discussions state
   const [expandedDiscussion, setExpandedDiscussion] = useState(null);
   const [isNewTopicOpen, setIsNewTopicOpen] = useState(false);
@@ -434,9 +501,14 @@ export default function DocumentPage() {
         </button>
       </div>
 
+          {/* Navigator — DWH pull status (shown when dwhPending) */}
+          {doc.dwhPending && (
+            <DwhStatusNavigator />
+          )}
+
           {activeTab === 'description' && (<>
-          {/* Contextual Notification — DWH Warning (only for docs not yet in DWH) */}
-          {doc.inDwh === false && (
+          {/* Contextual Notification — DWH Warning (only for docs not yet in DWH and not pending) */}
+          {doc.inDwh === false && !doc.dwhPending && (
           <div className="flex items-start rounded-xl border border-[rgba(25,25,25,0.2)] px-5">
             <div className="flex items-start pt-3 pr-2.5 shrink-0">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -1380,8 +1452,91 @@ export default function DocumentPage() {
         {/* Right Column */}
         <div className="w-[280px] shrink-0 flex flex-col gap-5 sticky top-[21px] self-start max-h-[calc(100vh-69px)] overflow-y-auto">
 
-          {doc.inDwh === false ? (
-            /* ===== NOT IN DWH — compact sidebar ===== */
+          {doc.dwhPending ? (
+            /* ===== DWH PENDING — after upload request submitted ===== */
+            <>
+              {/* Action buttons row */}
+              <div className="flex items-center gap-2 justify-end">
+                <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-refresh.svg`} alt="Refresh" className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => navigate(`/document/${id}/edit`)}
+                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+                >
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-pencil.svg`} alt="Edit" className="w-5 h-5" />
+                </button>
+                <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors">
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-layer-copy.svg`} alt="Copy" className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* DWH info block */}
+              <div className="flex flex-col gap-[10px]">
+                <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767] py-2">
+                  Наличие в DWH
+                </span>
+                <div className="flex flex-col gap-[2px]">
+                  <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">
+                    GREENPLUM
+                  </span>
+                  <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">
+                    DWH_EXPAND_131
+                  </span>
+                </div>
+              </div>
+
+              {/* Button — Затянуть ещё раз */}
+              <div className="flex flex-col gap-3">
+                <button
+                  className="w-full h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+                  onClick={() => navigate('/uploads/create')}
+                >
+                  Затянуть ещё раз
+                </button>
+
+                {/* Расписание */}
+                <div className="flex items-center gap-3 py-2 cursor-pointer">
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-clock.svg`} alt="" className="w-5 h-5 opacity-60" />
+                  <span className="flex-1 text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">
+                    Расписание
+                  </span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                    <path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div className="h-px bg-[rgba(25,25,25,0.2)]" />
+
+              {/* Создано */}
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Создано</span>
+                <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">{doc.createdAt || '24.11.2026'}</span>
+              </div>
+
+              {/* Статус badge */}
+              <div>
+                <span className="inline-flex items-center px-2 h-5 rounded-md text-xs font-medium leading-[15px] tracking-[0.12px]"
+                  style={{ backgroundColor: '#5cad9a', color: '#fff' }}>
+                  Опубликовано
+                </span>
+              </div>
+
+              <div className="h-px bg-[rgba(25,25,25,0.2)]" />
+
+              {/* Частота обновления */}
+              <div className="flex items-center gap-3 py-2">
+                <div className="flex-1 flex flex-col gap-[2px]">
+                  <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">Частота обновления</span>
+                  <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Раз в сутки</span>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                  <path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+            </>
+          ) : doc.inDwh === false ? (
             <>
               {/* Action buttons row */}
               <div className="flex items-center gap-2 justify-end">
