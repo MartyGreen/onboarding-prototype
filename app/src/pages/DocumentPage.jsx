@@ -173,6 +173,7 @@ export default function DocumentPage() {
   const [editFieldIndex, setEditFieldIndex] = useState(null); // индекс поля для редактирования
   const [inlineEditIndex, setInlineEditIndex] = useState(null); // индекс поля для inline-редактирования в таблице
   const [suggestedDescriptions, setSuggestedDescriptions] = useState({}); // { [realIndex]: "предложение" }
+  const [suggestedTableDesc, setSuggestedTableDesc] = useState(null); // AI-предложение для описания таблицы
 
   // AI-описания полей — реалистичные предложения по имени поля
   const aiFieldDescriptions = {
@@ -470,7 +471,7 @@ export default function DocumentPage() {
                 <h3 className="m-0" style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#191919' }}>
                   Описание таблицы
                 </h3>
-                {!doc.descriptionFull && (
+                {!doc.descriptionFull && !suggestedTableDesc && (
                   <button
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1]"
                     style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
@@ -478,8 +479,7 @@ export default function DocumentPage() {
                       showAlert('ИИ генерирует описание документа...');
                       setTimeout(() => {
                         const generatedDesc = `Таблица ${doc.name} содержит данные для аналитических целей. Используется для построения отчётности и витрин данных в DWH.`;
-                        updateDocument(doc.id, { descriptionFull: generatedDesc });
-                        showAlert('Описание документа сгенерировано ИИ');
+                        setSuggestedTableDesc(generatedDesc);
                       }, 1500);
                     }}
                   >
@@ -491,6 +491,39 @@ export default function DocumentPage() {
                   </button>
                 )}
               </div>
+
+              {/* Suggested description — accept/reject */}
+              {suggestedTableDesc && (
+                <div className="bg-[rgba(131,93,225,0.06)] rounded-xl px-5 py-4">
+                  <div className="flex flex-col gap-3">
+                    <span className="text-base text-[#835de1] leading-5 tracking-[0.16px] italic">
+                      {suggestedTableDesc}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-md border-none cursor-pointer text-xs font-medium transition-colors bg-[#835de1] text-white hover:bg-[#6b45c9]"
+                        onClick={() => {
+                          updateDocument(doc.id, { descriptionFull: suggestedTableDesc });
+                          setSuggestedTableDesc(null);
+                          showAlert('Описание таблицы принято');
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                        Принять
+                      </button>
+                      <button
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#c4c4c4] cursor-pointer text-xs font-medium transition-colors bg-white text-[#676767] hover:bg-[rgba(25,25,25,0.05)] hover:text-[#191919]"
+                        onClick={() => {
+                          setSuggestedTableDesc(null);
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+                        Отклонить
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Textarea for description — always visible */}
               <div className="bg-[rgba(25,25,25,0.05)] rounded-xl overflow-hidden">
