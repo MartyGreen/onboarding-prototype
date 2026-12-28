@@ -332,10 +332,10 @@ function RequestsCard() {
   const { requests } = useRequests();
 
   const statusMap = {
-    pending:  { label: 'Ожидает',    color: '#E8A530' },
-    assigned: { label: 'Назначена',  color: '#835de1' },
-    rejected: { label: 'Отклонена',  color: '#d84d4d' },
-    done:     { label: 'Выполнена',  color: '#5cad9a' },
+    pending:  { label: 'Ожидает',    bg: '#FFF3DC', color: '#E8A530' },
+    assigned: { label: 'Назначена',  bg: '#EDE5FB', color: '#835de1' },
+    rejected: { label: 'Отклонена',  bg: '#f98e88', color: '#ffffff' },
+    done:     { label: 'Выполнена',  bg: '#ddf8ef', color: '#5cad9a' },
   };
 
   return (
@@ -367,8 +367,8 @@ function RequestsCard() {
                   <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{r.id}</span>
                   <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{tableName} · {r.createdAt}</span>
                 </div>
-                <span className="inline-flex items-center px-2 h-6 rounded-md text-sm font-medium leading-[18px] border whitespace-nowrap shrink-0"
-                  style={{ color: st.color, borderColor: st.color }}>{st.label}</span>
+                <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0"
+                  style={{ backgroundColor: st.bg, color: st.color }}>{st.label}</span>
               </div>
             );
           })}
