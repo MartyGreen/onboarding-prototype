@@ -237,7 +237,7 @@ function ColumnsTable({ columns, totalColumns, showAll, canToggle, onToggle }) {
           onClick={onToggle}
         >
           <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#835de1]">
-            {showAll ? 'Свернуть' : `Показать все (${totalColumns})`}
+            {showAll ? 'Свернуть' : `Показать ещё ${totalColumns - columns.length}`}
           </span>
         </div>
       )}
