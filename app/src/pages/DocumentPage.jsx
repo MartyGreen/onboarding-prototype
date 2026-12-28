@@ -966,18 +966,18 @@ export default function DocumentPage() {
 
           {/* Discussions Card */}
           {doc.inDwh === false ? (
-            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-8">
+            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-5">
               <h3 className="ts-500-l m-0 mb-4" style={{ color: 'var(--primitive-primary)' }}>
                 Обсуждения
               </h3>
-              <div className="flex flex-col items-center py-8 text-center">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" className="mb-3 opacity-30">
-                  <path d="M6 9C6 7.34315 7.34315 6 9 6H39C40.6569 6 42 7.34315 42 9V30C42 31.6569 40.6569 33 39 33H28.5L18 42V33H9C7.34315 33 6 31.6569 6 30V9Z" stroke="#191919" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  <circle cx="16" cy="19.5" r="2" fill="#191919"/>
-                  <circle cx="24" cy="19.5" r="2" fill="#191919"/>
-                  <circle cx="32" cy="19.5" r="2" fill="#191919"/>
-                </svg>
-                <span className="text-sm text-[#949494] leading-[18px]">Обсуждений пока нет</span>
+              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 w-[300px]">
+                <div
+                  className="flex items-center gap-3 cursor-pointer"
+                  onClick={() => setIsNewTopicOpen(true)}
+                >
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-plus-circle.svg`} alt="" className="w-6 h-6" />
+                  <span className="text-base font-medium text-[#835de1] leading-5 tracking-[0.16px]">Создать тему обсуждения</span>
+                </div>
               </div>
             </div>
           ) : (
@@ -1283,16 +1283,26 @@ export default function DocumentPage() {
 
           {/* Experts Card */}
           {doc.inDwh === false ? (
-            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-8">
+            <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-10 pt-5 pb-5">
               <h3 className="ts-500-l m-0 mb-3" style={{ color: 'var(--primitive-primary)' }}>
                 Эксперты по документу
               </h3>
-              <div className="flex flex-col items-center py-8 text-center">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" className="mb-3 opacity-30">
-                  <circle cx="24" cy="18" r="8" stroke="#191919" strokeWidth="2.5"/>
-                  <path d="M8 42C8 34.268 14.268 28 22 28H26C33.732 28 40 34.268 40 42" stroke="#191919" strokeWidth="2.5" strokeLinecap="round"/>
-                </svg>
-                <span className="text-sm text-[#949494] leading-[18px]">Экспертов пока нет</span>
+              <div className="bg-[rgba(25,25,25,0.05)] rounded-xl px-5 py-4 w-[300px]">
+                <div
+                  className="flex items-center gap-3 cursor-pointer"
+                  onClick={() => {
+                    const selfExpert = {
+                      name: 'Бесстрашный исследователь',
+                      role: 'Эксперт',
+                      avatar: 'assets/avatar-girl-2.jpg',
+                      isSelf: true,
+                    };
+                    updateDocument(doc.id, { experts: [...doc.experts, selfExpert] });
+                  }}
+                >
+                  <img src={`${import.meta.env.BASE_URL}assets/icon-plus-circle.svg`} alt="" className="w-6 h-6" />
+                  <span className="text-base font-medium text-[#835de1] leading-5 tracking-[0.16px]">Добавить себя как эксперта</span>
+                </div>
               </div>
             </div>
           ) : (
