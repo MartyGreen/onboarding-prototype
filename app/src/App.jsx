@@ -17,6 +17,7 @@ import EditBiApiMethodPage from './pages/EditBiApiMethodPage';
 import NewBiApiMethodPage from './pages/NewBiApiMethodPage';
 import ModerateBiApiMethodPage from './pages/ModerateBiApiMethodPage';
 import UploadsPage from './pages/UploadsPage';
+import CreateUploadPage from './pages/CreateUploadPage';
 
 function PlaceholderPage({ title }) {
   return (
@@ -143,6 +144,7 @@ export default function App() {
           <Route path="services" element={<PlaceholderPage title="Карта сервисов" />} />
           <Route path="sql" element={<PlaceholderPage title="Редактор SQL" />} />
           <Route path="uploads" element={<UploadsPage />} />
+          <Route path="uploads/create" element={<CreateUploadPage />} />
           <Route path="idea" element={<PlaceholderPage title="Есть идея" />} />
           <Route path="help" element={<PlaceholderPage title="Нужна помощь" />} />
         </Route>
