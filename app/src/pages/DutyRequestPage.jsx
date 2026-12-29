@@ -43,6 +43,7 @@ export default function DutyRequestPage() {
         technology: t.technology || '',
         frequency: t.frequency || '',
         clarification: t.clarification || '',
+        status: t.status || null,
       }))
     : fallbackTables;
 
@@ -62,14 +63,14 @@ export default function DutyRequestPage() {
     rawStatus,
   };
 
-  const [assigned, setAssigned] = useState(reqMeta.rawStatus === 'assigned');
-
-  const handleAssign = () => {
-    setAssigned(true);
+  const handleAssign = useCallback((tableIdx) => {
     if (ctxRequest) {
-      updateRequest(requestId, { status: 'assigned', assignedTo: 'Дежур Мажорный' });
+      const updatedTables = (ctxRequest.tables || []).map((t, i) =>
+        i === tableIdx ? { ...t, status: 'assigned' } : t
+      );
+      updateRequest(requestId, { tables: updatedTables });
     }
-  };
+  }, [ctxRequest, requestId, updateRequest]);
 
   const handleReject = () => {
     if (ctxRequest) {
@@ -108,19 +109,20 @@ export default function DutyRequestPage() {
                 {reqMeta.comment}
               </p>
             </div>
-            {/* Table cards — one per table */}
+            {/* Table cards — one per table, each with its own status & assign */}
             {tables.map((table, idx) => {
-              const curSt = assigned ? requestStatusMap.assigned : stInfo;
+              const tableStatus = table.status || rawStatus;
+              const tblInfo = requestStatusMap[tableStatus] || requestStatusMap.pending;
+              const tableAssigned = tableStatus === 'assigned';
               return (
               <TableCard
                 key={idx}
                 table={table}
-                statusLabel={curSt.label}
-                statusBg={curSt.bg}
-                statusColor={curSt.color}
-                assigned={assigned}
-                onAssign={handleAssign}
-                showAssignRow={idx === 0}
+                statusLabel={tblInfo.label}
+                statusBg={tblInfo.bg}
+                statusColor={tblInfo.color}
+                assigned={tableAssigned}
+                onAssign={() => handleAssign(idx)}
               />
               );
             })}
@@ -135,7 +137,7 @@ export default function DutyRequestPage() {
 
 
 /* ───────── TableCard ───────── */
-function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssign, showAssignRow }) {
+function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssign }) {
   const [activeTab, setActiveTab] = useState('columns');
   const [showAll, setShowAll] = useState(false);
 
@@ -155,9 +157,8 @@ function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssi
           {statusLabel}
         </span>
       </div>
-      {/* Assign / Assigned — only on first table card */}
-      {showAssignRow && (
-        !assigned ? (
+      {/* Assign / Assigned */}
+      {!assigned ? (
           <button
             onClick={onAssign}
             className="flex items-center justify-center h-10 px-3 rounded-lg bg-[#191919] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors mb-4"
@@ -172,8 +173,7 @@ function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssi
             </svg>
             <span className="text-sm font-medium text-[#5cad9a] leading-[18px]">Назначено на вас</span>
           </div>
-        )
-      )}
+        )}
       {/* Table metadata: technology, frequency, clarification */}
       <div className="flex flex-col gap-2 py-2">
         {table.technology && (
