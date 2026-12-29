@@ -164,7 +164,7 @@ export default function UploadsPage() {
       )}
 
       {/* Content */}
-      <div className="flex-1 flex gap-4 mt-6 overflow-hidden">
+      <div className="flex-1 flex gap-4 mt-6 overflow-y-auto items-start">
         {activeTab === 'duty' && (
           <DutyDashboard topMethods={topMethods} navigate={navigate}
             cardOrder={cardOrder} dragIdx={dragIdx} dropIndicator={dropIndicator}
@@ -258,7 +258,7 @@ function MethodsCard({ topMethods, navigate }) {
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Ожидание</span>
       </div>
       <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-      <div className="flex-1 overflow-y-auto">
+      <div>
         {topMethods.map((m) => (
           <div key={m.id} onClick={() => navigate(`/api/${m.id}`)}
             className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
@@ -289,7 +289,7 @@ function UploadsCard() {
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
       </div>
       <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-      <div className="flex-1 overflow-y-auto">
+      <div>
         {mockUploads.slice(0, 5).map((u) => {
           const st = uploadStatusStyles[u.status] || uploadStatusStyles['Ожидание'];
           return (
@@ -327,7 +327,7 @@ function RequestsCard() {
           <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] text-center">Сейчас активных заявок нет</span>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto">
+        <div>
           {requests.map((r) => {
             const tableCount = r.tables?.length || 0;
             return (
