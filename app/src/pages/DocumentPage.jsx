@@ -1485,7 +1485,7 @@ export default function DocumentPage() {
                     <div key={idx} className="flex items-center gap-3 py-2">
                       <div className="flex-1 flex flex-col gap-[2px]">
                         <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">{entry.system}</span>
-                        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">{entry.table}</span>
+                        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer hover:underline" onClick={() => { if (doc.dwhRequestId) navigate(`/uploads/request/${doc.dwhRequestId}`); }}>{entry.table}</span>
                       </div>
                       <div className="flex items-center justify-center w-5 h-5 shrink-0">
                         {entry.status === 'done' ? (
@@ -1500,22 +1500,6 @@ export default function DocumentPage() {
                   ))}
                 </div>
               </div>
-
-              {/* Link to request */}
-              {doc.dwhRequestId && (
-                <div
-                  className="flex items-center gap-3 py-2 cursor-pointer hover:bg-[rgba(25,25,25,0.03)] rounded-lg transition-colors -mx-1 px-1"
-                  onClick={() => navigate(`/uploads/request/${doc.dwhRequestId}`)}
-                >
-                  <div className="flex-1 flex flex-col gap-[2px]">
-                    <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Заявка</span>
-                    <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#835de1]">{doc.dwhRequestId}</span>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                    <path d="M6 4L10 8L6 12" stroke="#835de1" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-              )}
 
               {/* Cancel request button + Schedule */}
               <div className="flex flex-col gap-2">
@@ -1606,7 +1590,7 @@ export default function DocumentPage() {
                     <div key={idx} className="flex items-center gap-3 py-2">
                       <div className="flex-1 flex flex-col gap-[2px]">
                         <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">{entry.system}</span>
-                        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">{entry.table}</span>
+                        <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer hover:underline" onClick={() => { if (doc.dwhRequestId) navigate(`/uploads/request/${doc.dwhRequestId}`); }}>{entry.table}</span>
                       </div>
                       <img src={`${import.meta.env.BASE_URL}assets/icon-checkmark-circle.svg`} alt="Done" className="w-5 h-5 shrink-0" />
                     </div>
@@ -1686,7 +1670,7 @@ export default function DocumentPage() {
                         <div key={idx} className="flex items-center gap-3 py-2">
                           <div className="flex-1 flex flex-col gap-[2px]">
                             <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">{entry.system}</span>
-                            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">{entry.table}</span>
+                            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer hover:underline" onClick={() => { if (doc.dwhRequestId) navigate(`/uploads/request/${doc.dwhRequestId}`); }}>{entry.table}</span>
                           </div>
                           <div className="flex items-center justify-center w-5 h-5 shrink-0">
                             {entry.status === 'done' ? (
