@@ -353,20 +353,21 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
 
       {/* Table metadata: technology, frequency, clarification */}
       <div className="flex flex-col gap-2 py-2">
-        {table.technology && (
-          <div className="flex items-start gap-3">
-            <div className="flex-1 flex flex-col gap-[2px]">
-              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Технология</span>
-              <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.technology}</span>
-            </div>
-          </div>
-        )}
-        {table.frequency && (
-          <div className="flex items-start gap-3">
-            <div className="flex-1 flex flex-col gap-[2px]">
-              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Частота загрузки</span>
-              <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.frequency}</span>
-            </div>
+        {/* Technology + Frequency in one row */}
+        {(table.technology || table.frequency) && (
+          <div className="flex items-start gap-8">
+            {table.technology && (
+              <div className="flex flex-col gap-[2px]">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Технология</span>
+                <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.technology}</span>
+              </div>
+            )}
+            {table.frequency && (
+              <div className="flex flex-col gap-[2px]">
+                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Частота загрузки</span>
+                <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.frequency}</span>
+              </div>
+            )}
           </div>
         )}
         {table.clarification && (
