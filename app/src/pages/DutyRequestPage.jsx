@@ -82,24 +82,26 @@ export default function DutyRequestPage() {
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
-      <div className="flex pb-8 flex-1 items-start" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
-        {/* Left Column */}
-        <div className="flex-1 flex justify-center min-w-0">
-          <div className="flex flex-col gap-6 w-full max-w-[900px]">
-            {/* Header */}
-            <header className="flex items-center gap-4">
-              <button
-                onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/uploads')}
-                className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors shrink-0"
-              >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M12.5 15L7.5 10L12.5 5" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-              <h1 className="m-0 truncate" style={{ fontWeight: 500, fontSize: 30, lineHeight: '36px', letterSpacing: '-0.3px', color: '#191919' }}>
-                {reqMeta.id}
-              </h1>
-            </header>
+      <div className="flex flex-col pb-8 flex-1" style={{ paddingLeft: 40, paddingRight: 32, paddingTop: 21 }}>
+        {/* Header — full width, above the two columns */}
+        <header className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/uploads')}
+            className="flex items-center justify-center w-10 h-10 rounded-lg bg-[rgba(25,25,25,0.05)] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors shrink-0"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="#191919" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          <h1 className="m-0 truncate" style={{ fontWeight: 500, fontSize: 30, lineHeight: '36px', letterSpacing: '-0.3px', color: '#191919' }}>
+            {reqMeta.id}
+          </h1>
+        </header>
+        {/* Two-column layout */}
+        <div className="flex flex-1 items-start">
+          {/* Left Column */}
+          <div className="flex-1 flex justify-center min-w-0">
+            <div className="flex flex-col gap-6 w-full max-w-[900px]">
             {/* Comment card */}
             <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] px-8 py-5">
               <h3 className="text-lg font-medium leading-[22px] text-[#191919] py-2 mb-1" style={{ fontFamily: 'var(--font-extended)' }}>
@@ -126,10 +128,11 @@ export default function DutyRequestPage() {
               />
               );
             })}
+            </div>
           </div>
+          {/* Right Column */}
+          <RightPanel req={reqMeta} onReject={handleReject} />
         </div>
-        {/* Right Column */}
-        <RightPanel req={reqMeta} onReject={handleReject} />
       </div>
     </div>
   );
