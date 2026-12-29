@@ -140,6 +140,7 @@ export default function DutyRequestPage() {
                 statusColor={tblInfo.color}
                 assigned={tableAssigned}
                 onAssign={() => handleAssign(idx)}
+                enableAI={reqMeta.id === 'DWH_INIT_1'}
               />
               );
             })}
@@ -189,7 +190,7 @@ export default function DutyRequestPage() {
 
 
 /* ───────── TableCard ───────── */
-function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned, onAssign }) {
+function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned, onAssign, enableAI }) {
   const [activeTab, setActiveTab] = useState('columns');
   const [showAll, setShowAll] = useState(false);
 
@@ -302,7 +303,7 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
       <div className="flex flex-col gap-2 py-2 mb-1">
         <div className="flex items-center justify-between">
           <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Описание таблицы</span>
-          {!hasTableDescription && !suggestedTableDesc && (
+          {enableAI && !hasTableDescription && !suggestedTableDesc && (
             <button
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1] disabled:opacity-60 disabled:cursor-default"
               style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
@@ -408,7 +409,7 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
       {/* Columns table */}
       {activeTab === 'columns' && (
         <>
-          {hasEmptyDescriptions && Object.keys(suggestions).length === 0 && (
+          {enableAI && hasEmptyDescriptions && Object.keys(suggestions).length === 0 && (
             <div className="flex justify-end mb-3">
               <button
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1] disabled:opacity-60 disabled:cursor-default"
@@ -434,9 +435,9 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
             showAll={showAll}
             canToggle={canToggle}
             onToggle={() => setShowAll(prev => !prev)}
-            suggestions={suggestions}
-            onGenerateField={handleGenerateField}
-            generatingIdx={generatingIdx}
+            suggestions={enableAI ? suggestions : {}}
+            onGenerateField={enableAI ? handleGenerateField : undefined}
+            generatingIdx={enableAI ? generatingIdx : null}
           />
         </>
       )}
