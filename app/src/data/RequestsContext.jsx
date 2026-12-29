@@ -3,6 +3,8 @@ import React, { createContext, useContext, useState, useCallback, useEffect, use
 const RequestsContext = createContext();
 const STORAGE_KEY = 'onboarding_requests';
 const SEQ_KEY = 'onboarding_requests_seq';
+const SEED_VERSION_KEY = 'onboarding_requests_seed_v';
+const SEED_VERSION = 2; // bump to reset localStorage from stale seed
 
 /* ───────── seed requests (5 заявок с разным наполнением) ───────── */
 const seedRequests = [
@@ -168,6 +170,14 @@ let nextSeqId = 6;
 /* ───────── localStorage helpers ───────── */
 function loadRequests() {
   try {
+    const v = localStorage.getItem(SEED_VERSION_KEY);
+    if (!v || parseInt(v, 10) < SEED_VERSION) {
+      // seed changed — wipe stale data
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(SEQ_KEY);
+      localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
+      return null;
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch { /* corrupted — fall back to seed */ }
