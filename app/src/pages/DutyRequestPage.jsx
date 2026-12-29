@@ -202,7 +202,7 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
       {/* Table name + status tag */}
       <div className="flex items-center gap-4 py-3">
         {docId ? (
-          <Link to={`/documents/${docId}`} className="flex-1 text-lg font-medium leading-[22px] text-[#191919] hover:text-[#835de1] transition-colors no-underline" style={{ fontFamily: 'var(--font-extended)' }}>
+          <Link to={`/document/${docId}`} className="flex-1 text-lg font-medium leading-[22px] text-[#191919] hover:text-[#835de1] transition-colors no-underline" style={{ fontFamily: 'var(--font-extended)' }}>
             {table.name}
           </Link>
         ) : (
