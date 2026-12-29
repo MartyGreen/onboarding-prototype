@@ -186,11 +186,6 @@ function DutyCard({ duty }) {
   return (
     <div className="flex items-center gap-3 mt-6 px-5 py-3 bg-white rounded-xl shadow-[0px_4px_8px_rgba(0,0,0,0.05)] max-w-[500px]">
       <div className="flex items-center -space-x-2.5 shrink-0">
-        <img
-          src={`${basePath}assets/${duty.current.avatar}`}
-          alt={duty.current.name}
-          className="w-10 h-10 rounded-full object-cover relative z-[2]"
-        />
         <div className="relative group z-[1]">
           <img
             src={`${basePath}assets/${duty.next.avatar}`}
@@ -201,6 +196,11 @@ function DutyCard({ duty }) {
             {duty.next.name}
           </div>
         </div>
+        <img
+          src={`${basePath}assets/${duty.current.avatar}`}
+          alt={duty.current.name}
+          className="w-10 h-10 rounded-full object-cover relative z-[2]"
+        />
       </div>
       <div className="flex-1 flex flex-col gap-0.5 min-w-0">
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Дежурный</span>
