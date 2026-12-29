@@ -326,6 +326,7 @@ function UploadsCard() {
 function RequestsCard() {
   const navigate = useNavigate();
   const { requests } = useRequests();
+  const activeRequests = requests.filter(r => r.status !== 'rejected' && r.status !== 'done');
 
   return (
     <>
@@ -335,13 +336,13 @@ function RequestsCard() {
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Ожидание</span>
       </div>
       <div className="h-px bg-[rgba(25,25,25,0.1)]" />
-      {requests.length === 0 ? (
+      {activeRequests.length === 0 ? (
         <div className="flex-1 flex items-center justify-center px-5 py-6">
           <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] text-center">Сейчас активных заявок нет</span>
         </div>
       ) : (
         <div>
-          {requests.map((r) => {
+          {activeRequests.map((r) => {
             const tableCount = r.tables?.length || 0;
             return (
               <div key={r.id} onClick={() => navigate(`/uploads/request/${r.id}`)}
