@@ -1,10 +1,9 @@
-import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDocuments } from '../data/DocumentsContext';
 import { useRequests } from '../data/RequestsContext';
 
 const MAIN_TABLE_ID = '3';
-const DWH_PENDING_DOC_ID = '1'; // документ с inDwh: false, для которого создаётся заявка
 const TECH_OPTIONS = ['Greenplum ТБ', 'Greenplum АО', 'ClickHouse WA', 'Oracle'];
 const FREQ_OPTIONS = ['Ежедневно', 'Еженедельно', 'Ежемесячно', 'Ежеквартально', 'По запросу'];
 
@@ -94,7 +93,7 @@ function FreqDropdown({ value, onChange }) {
 }
 
 
-function TableBody({ fields, defaultChecked }) {
+function TableBody({ fields, defaultChecked, stateRef }) {
   const [techs, setTechs] = useState(() => ({ 'Greenplum ТБ': true }));
   const [clarif, setClarif] = useState('');
   const [freq, setFreq] = useState('');
@@ -109,6 +108,16 @@ function TableBody({ fields, defaultChecked }) {
     const v = !allF; setAllF(v);
     setFChecks(() => { const o = {}; fields.forEach(f => { o[f.name] = v; }); return o; });
   };
+
+  // Expose current state to parent via ref for collecting on submit
+  if (stateRef) {
+    stateRef.current = {
+      techs,
+      clarification: clarif,
+      frequency: freq,
+      selectedFields: fields.filter(f => fChecks[f.name]),
+    };
+  }
   return (
     <div className="flex flex-col gap-[10px]">
       {/* Tech checkboxes — single row, last 3 disabled */}
@@ -182,10 +191,16 @@ function TableBody({ fields, defaultChecked }) {
 
 export default function CreateUploadPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const docId = searchParams.get('docId') || '1'; // fallback to '1' for backward compat
   const { documents, updateDocument } = useDocuments();
   const { addRequest } = useRequests();
   const mainDoc = documents.find(d => d.id === MAIN_TABLE_ID);
   const mainFields = (mainDoc?.fields || []).slice(0, 6);
+
+  // Refs to collect per-table form state from TableBody on submit
+  const mainTableRef = useRef(null);
+  const otherTableRefs = useRef({});
 
   const otherTables = useMemo(() => [
     { name: 'public.table_cline', id: 'ot1' },
@@ -194,6 +209,14 @@ export default function CreateUploadPage() {
     { name: 'EDO.table_public.buh', id: 'ot4' },
     { name: 'customer_code', id: 'ot5' },
   ], []);
+
+  // Lazy-create ref for each other-table
+  const getOtherRef = useCallback((id) => {
+    if (!otherTableRefs.current[id]) {
+      otherTableRefs.current[id] = { current: null };
+    }
+    return otherTableRefs.current[id];
+  }, []);
 
   const [comment, setComment] = useState('');
   const [mainOn, setMainOn] = useState(true);
@@ -251,7 +274,7 @@ export default function CreateUploadPage() {
               <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">public.table333</span>
               <Toggle checked={mainOn} onChange={setMainOn} />
             </div>
-            {mainOn && <TableBody fields={mainFields} defaultChecked />}
+            {mainOn && <TableBody fields={mainFields} defaultChecked stateRef={mainTableRef} />}
           </div>
 
           {/* Other tables */}
@@ -292,7 +315,7 @@ export default function CreateUploadPage() {
                     </div>
                     {oToggles[t.id] && (
                       <div className="flex flex-col px-6 pb-6">
-                        <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} />
+                        <TableBody key={t.id} fields={OTHER_TABLE_FIELDS[t.id] || []} stateRef={getOtherRef(t.id)} />
                       </div>
                     )}
                   </div>
@@ -313,35 +336,45 @@ export default function CreateUploadPage() {
             Отменить
           </button>
           <button type="button" onClick={() => {
-              updateDocument(DWH_PENDING_DOC_ID, {
+              updateDocument(docId, {
                 dwhPending: true,
                 dwhEntries: [
                   { system: 'GREENPLUM', table: 'DWH_EXPAND_131', status: 'pending' },
                 ],
               });
-              // Собираем таблицы для заявки
+
+              // Helper: build a table entry with full form data from a ref
+              const buildTable = (name, ref) => {
+                const st = ref?.current;
+                const techKeys = st?.techs ? Object.keys(st.techs).filter(k => st.techs[k]) : ['Greenplum ТБ'];
+                return {
+                  name,
+                  fields: st?.selectedFields || [],
+                  technology: techKeys.join(', '),
+                  frequency: st?.frequency || '',
+                  clarification: st?.clarification || '',
+                };
+              };
+
+              // Собираем таблицы для заявки с полными данными формы
               const reqTables = [];
               if (mainOn) {
-                reqTables.push({
-                  name: 'public.table333',
-                  fields: mainFields,
-                });
+                reqTables.push(buildTable('public.table333', mainTableRef));
               }
               otherTables.forEach(t => {
                 if (oToggles[t.id]) {
-                  reqTables.push({
-                    name: t.name,
-                    fields: OTHER_TABLE_FIELDS[t.id] || [],
-                  });
+                  const ref = otherTableRefs.current[t.id];
+                  reqTables.push(buildTable(t.name, ref));
                 }
               });
+
               addRequest({
-                docId: DWH_PENDING_DOC_ID,
-                comment: comment,
+                docId,
+                comment,
                 tables: reqTables,
                 author: 'Бесстрашный исследователь',
               });
-              navigate(`/document/${DWH_PENDING_DOC_ID}?submitted=true`);
+              navigate(`/document/${docId}?submitted=true`);
             }}
             className="w-[335px] h-[50px] rounded-[10px] bg-[#835de1] text-[18px] leading-[22px] font-medium text-white hover:bg-[#7249d1] transition-colors"
             style={{ fontFamily: 'var(--font-extended)' }}>

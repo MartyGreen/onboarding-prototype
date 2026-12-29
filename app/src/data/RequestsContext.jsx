@@ -1,9 +1,11 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 
 const RequestsContext = createContext();
+const STORAGE_KEY = 'onboarding_requests';
+const SEQ_KEY = 'onboarding_requests_seq';
 
 /* ───────── seed requests (5 заявок с разным наполнением) ───────── */
-const initialRequests = [
+const seedRequests = [
   {
     id: 'DWH_INIT_1',
     docId: '5',
@@ -20,6 +22,9 @@ const initialRequests = [
           { name: 'completed_at', type: 'timestamp', description: 'Завершение шага' },
           { name: 'mentor_id', type: 'bigint', description: 'ID ментора' },
         ],
+        technology: 'Greenplum ТБ',
+        frequency: 'Ежедневно',
+        clarification: '',
       },
     ],
     status: 'pending',
@@ -46,6 +51,9 @@ const initialRequests = [
           { name: 'net_revenue', type: 'decimal(18,2)', description: 'Чистая выручка' },
           { name: 'currency', type: 'varchar(3)', description: 'Валюта' },
         ],
+        technology: 'Greenplum ТБ',
+        frequency: 'Ежедневно',
+        clarification: '',
       },
       {
         name: 'fin_team.revenue_by_region',
@@ -57,6 +65,9 @@ const initialRequests = [
           { name: 'revenue', type: 'decimal(18,2)', description: 'Выручка' },
           { name: 'yoy_growth', type: 'decimal(5,2)', description: 'Рост год к году, %' },
         ],
+        technology: 'Greenplum ТБ',
+        frequency: 'Ежедневно',
+        clarification: '',
       },
     ],
     status: 'assigned',
@@ -85,6 +96,9 @@ const initialRequests = [
         { name: 'browser', type: 'varchar(50)', description: 'Браузер' },
         { name: 'os', type: 'varchar(30)', description: 'ОС' },
       ],
+      technology: 'Greenplum ТБ',
+      frequency: '',
+      clarification: '',
     }],
     status: 'pending',
     author: 'Кирилл Новиков',
@@ -105,19 +119,19 @@ const initialRequests = [
         { name: 'actual_date', type: 'date', description: 'Фактическая дата' },
         { name: 'sla_met', type: 'boolean', description: 'SLA выполнен' },
         { name: 'delay_hours', type: 'decimal(6,1)', description: 'Часов просрочки' },
-      ]},
+      ], technology: 'Greenplum ТБ', frequency: 'Еженедельно', clarification: '' },
       { name: 'logistics.sla_violations_history', fields: [
         { name: 'violation_id', type: 'bigint', description: 'PK' },
         { name: 'order_id', type: 'varchar(30)', description: 'Номер заказа' },
         { name: 'violation_type', type: 'varchar(50)', description: 'Тип нарушения' },
         { name: 'root_cause', type: 'varchar(200)', description: 'Причина' },
         { name: 'created_at', type: 'timestamp', description: 'Дата фиксации' },
-      ]},
+      ], technology: 'Greenplum ТБ', frequency: 'Еженедельно', clarification: '' },
       { name: 'logistics.courier_services_ref', fields: [
         { name: 'service_id', type: 'integer', description: 'PK' },
         { name: 'service_name', type: 'varchar(100)', description: 'Название КС' },
         { name: 'contract_sla_hours', type: 'integer', description: 'SLA по договору, часов' },
-      ]},
+      ], technology: 'Greenplum ТБ', frequency: 'Еженедельно', clarification: '' },
     ],
     status: 'rejected',
     author: 'Сергей Морозов',
@@ -137,6 +151,9 @@ const initialRequests = [
         { name: 'changed_by', type: 'varchar(100)', description: 'Кто изменил' },
         { name: 'changed_at', type: 'timestamp', description: 'Когда изменил' },
       ],
+      technology: 'Greenplum ТБ',
+      frequency: 'Ежедневно',
+      clarification: '',
     }],
     status: 'done',
     author: 'Даниил Волков',
@@ -148,21 +165,54 @@ const initialRequests = [
 
 let nextSeqId = 6;
 
+/* ───────── localStorage helpers ───────── */
+function loadRequests() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* corrupted — fall back to seed */ }
+  return null;
+}
+
+function loadSeqId() {
+  try {
+    const raw = localStorage.getItem(SEQ_KEY);
+    if (raw) return parseInt(raw, 10);
+  } catch { /* ignore */ }
+  return 6;
+}
+
+function saveRequests(requests) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(requests)); } catch { /* quota */ }
+}
+
+function saveSeqId(seq) {
+  try { localStorage.setItem(SEQ_KEY, String(seq)); } catch { /* quota */ }
+}
+
 export function RequestsProvider({ children }) {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState(() => loadRequests() || seedRequests);
+  const seqRef = useRef(loadSeqId());
+
+  // Persist to localStorage on every change
+  useEffect(() => {
+    saveRequests(requests);
+  }, [requests]);
 
   const addRequest = useCallback((data) => {
-    const id = `DWH_INIT_${nextSeqId++}`;
+    const seq = seqRef.current++;
+    saveSeqId(seqRef.current);
+    const id = `DWH_INIT_${seq}`;
     const request = {
       id,
       docId: data.docId || null,
       comment: data.comment || '',
       tables: data.tables || [],
-      status: 'pending',        // pending | assigned | rejected | done
+      status: 'pending',
       author: data.author || 'Бесстрашный исследователь',
       createdAt: 'только что',
       assignedTo: null,
-      jira: { key: `DEVEXP:${10 + nextSeqId}`, label: 'В работе' },
+      jira: { key: `DEVEXP:${10 + seq}`, label: 'В работе' },
     };
     setRequests(prev => [request, ...prev]);
     return id;

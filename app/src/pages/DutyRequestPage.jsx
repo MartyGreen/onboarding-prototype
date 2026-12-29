@@ -40,6 +40,9 @@ export default function DutyRequestPage() {
     ? ctxRequest.tables.map(t => ({
         name: t.name,
         fields: (t.fields || []).map(f => ({ name: f.name, type: f.type, description: f.description || '' })),
+        technology: t.technology || '',
+        frequency: t.frequency || '',
+        clarification: t.clarification || '',
       }))
     : fallbackTables;
 
@@ -171,14 +174,32 @@ function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssi
           </div>
         )
       )}
-      {/* Description */}
-      <div className="flex items-start gap-3 py-2">
-        <div className="flex-1 flex flex-col gap-[2px]">
-          <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Описание</span>
-          <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">
-            Таблица с данными клиентов для загрузки в DWH
-          </span>
-        </div>
+      {/* Table metadata: technology, frequency, clarification */}
+      <div className="flex flex-col gap-2 py-2">
+        {table.technology && (
+          <div className="flex items-start gap-3">
+            <div className="flex-1 flex flex-col gap-[2px]">
+              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Технология</span>
+              <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.technology}</span>
+            </div>
+          </div>
+        )}
+        {table.frequency && (
+          <div className="flex items-start gap-3">
+            <div className="flex-1 flex flex-col gap-[2px]">
+              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Частота загрузки</span>
+              <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.frequency}</span>
+            </div>
+          </div>
+        )}
+        {table.clarification && (
+          <div className="flex items-start gap-3">
+            <div className="flex-1 flex flex-col gap-[2px]">
+              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Уточнение</span>
+              <span className="text-base leading-5 tracking-[0.16px] text-[#191919] whitespace-pre-wrap">{table.clarification}</span>
+            </div>
+          </div>
+        )}
       </div>
       {/* Tabs */}
       <div className="flex items-center gap-1 mt-4 mb-4">

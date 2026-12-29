@@ -534,7 +534,7 @@ export default function DocumentPage() {
               </div>
               <button
                 className="self-start bg-transparent border-none p-0 cursor-pointer text-sm font-medium text-[#835de1] leading-[18px] tracking-[0.14px] hover:underline"
-                onClick={() => navigate('/uploads/create')}
+                onClick={() => navigate(`/uploads/create?docId=${id}`)}
               >
                 Загрузить в DWH
               </button>
@@ -1596,7 +1596,7 @@ export default function DocumentPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <div className="pb-[14px]"><button className="w-full h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors" onClick={() => navigate('/uploads/create')}>Затянуть ещё раз</button></div>
+                <div className="pb-[14px]"><button className="w-full h-10 rounded-xl bg-[rgba(25,25,25,0.05)] text-sm font-medium text-[#191919] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors" onClick={() => navigate(`/uploads/create?docId=${id}`)}>Затянуть ещё раз</button></div>
                 <div className="flex items-center gap-3 py-2 cursor-pointer" onClick={() => setShowPreviousRequests(!showPreviousRequests)}>
                   <span className="flex-1 text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Предыдущие заявки</span>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${showPreviousRequests ? 'rotate-180' : ''}`}><path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -1679,7 +1679,7 @@ export default function DocumentPage() {
                 )}
                 <button
                   className="w-full h-10 rounded-xl bg-[#835de1] text-white text-sm font-medium leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#7249d1] transition-colors"
-                  onClick={() => navigate('/uploads/create')}
+                  onClick={() => navigate(`/uploads/create?docId=${id}`)}
                 >
                   Загрузить в DWH (GREENPLUM)
                 </button>
