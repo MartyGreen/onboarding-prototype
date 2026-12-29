@@ -42,28 +42,14 @@ function SegmentedProgressBar({ segments = [100, 90, 0, 0] }) {
 }
 
 /* Navigator Card — shows DWH pull status with progress bar */
-function DwhStatusNavigator({ complete = false, requestId, onNavigate }) {
+function DwhStatusNavigator({ complete = false }) {
   return (
-    <div
-      className={`rounded-[16px] overflow-hidden${requestId ? ' cursor-pointer' : ''}`}
-      style={{ filter: 'drop-shadow(0px 5px 7.5px rgba(0,0,0,0.05))' }}
-      onClick={() => requestId && onNavigate && onNavigate(requestId)}
-    >
+    <div className="rounded-[16px] overflow-hidden" style={{ filter: 'drop-shadow(0px 5px 7.5px rgba(0,0,0,0.05))' }}>
       {/* Header */}
       <div className="bg-white px-5 py-[22px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] rounded-t-[16px]">
-        <div className="flex items-center justify-between">
-          <span className="text-xl font-semibold leading-[26px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
-            {complete ? 'Данные затянуты' : 'Статус затягивания данных'}
-          </span>
-          {requestId && (
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-              <path d="M6 4L10 8L6 12" stroke="#835de1" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          )}
-        </div>
-        {requestId && (
-          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#835de1] mt-1 block">{requestId}</span>
-        )}
+        <span className="text-xl font-semibold leading-[26px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
+          {complete ? 'Данные затянуты' : 'Статус затягивания данных'}
+        </span>
       </div>
       {/* Progress content */}
       <div className="bg-white px-5 pt-4 pb-5">
@@ -525,7 +511,7 @@ export default function DocumentPage() {
 
           {/* Navigator — DWH pull status (shown when dwhPending or dwhComplete) */}
           {(doc.dwhPending || doc.dwhComplete) && (
-            <DwhStatusNavigator complete={!!doc.dwhComplete} requestId={doc.dwhRequestId} onNavigate={(reqId) => navigate(`/uploads/request/${reqId}`)} />
+            <DwhStatusNavigator complete={!!doc.dwhComplete} />
           )}
 
           {activeTab === 'description' && (<>
@@ -1514,6 +1500,22 @@ export default function DocumentPage() {
                   ))}
                 </div>
               </div>
+
+              {/* Link to request */}
+              {doc.dwhRequestId && (
+                <div
+                  className="flex items-center gap-3 py-2 cursor-pointer hover:bg-[rgba(25,25,25,0.03)] rounded-lg transition-colors -mx-1 px-1"
+                  onClick={() => navigate(`/uploads/request/${doc.dwhRequestId}`)}
+                >
+                  <div className="flex-1 flex flex-col gap-[2px]">
+                    <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Заявка</span>
+                    <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#835de1]">{doc.dwhRequestId}</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                    <path d="M6 4L10 8L6 12" stroke="#835de1" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+              )}
 
               {/* Cancel request button + Schedule */}
               <div className="flex flex-col gap-2">
