@@ -11,6 +11,7 @@ import DropdownSelect from '../components/DropdownSelect';
 
 /* Segmented Progress Bar — 4-segment progress for DWH pull status */
 function SegmentedProgressBar({ segments = [100, 90, 0, 0] }) {
+  const labels = ['Заявка создана', 'Настройка потока', 'Проверка', 'Завершено'];
   return (
     <div className="flex flex-col gap-[10px]">
       <div className="flex gap-[5px] items-start">
@@ -29,13 +30,11 @@ function SegmentedProgressBar({ segments = [100, 90, 0, 0] }) {
         ))}
       </div>
       <div className="flex gap-[5px] items-start">
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#191919]">Заявка создана</span>
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">·</span>
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Настройка потока</span>
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">·</span>
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Проверка</span>
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">·</span>
-        <span className="text-xs leading-[15px] tracking-[0.12px] text-[#676767]">Завершено</span>
+        {labels.map((label, i) => (
+          <span key={i} className={`flex-1 text-xs leading-[15px] tracking-[0.12px] ${segments[i] > 0 ? 'text-[#191919]' : 'text-[#676767]'}`}>
+            {label}
+          </span>
+        ))}
       </div>
     </div>
   );
