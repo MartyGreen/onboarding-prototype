@@ -32,7 +32,7 @@ const requestStatusMap = {
 export default function DutyRequestPage() {
   const navigate = useNavigate();
   const { requestId } = useParams();
-  const { getRequest, updateRequest } = useRequests();
+  const { getRequest, updateRequest, removeRequest } = useRequests();
 
   const ctxRequest = getRequest(requestId);
 
@@ -72,12 +72,26 @@ export default function DutyRequestPage() {
     }
   }, [ctxRequest, requestId, updateRequest]);
 
+  /* ── reject modal state ── */
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+
   const handleReject = () => {
+    setShowRejectModal(true);
+  };
+
+  const handleRejectConfirm = () => {
     if (ctxRequest) {
-      updateRequest(requestId, { status: 'rejected' });
+      removeRequest(requestId);
     }
+    setShowRejectModal(false);
     if (window.history.length > 1) navigate(-1);
     else navigate('/uploads');
+  };
+
+  const handleRejectCancel = () => {
+    setShowRejectModal(false);
+    setRejectReason('');
   };
 
   return (
@@ -134,6 +148,40 @@ export default function DutyRequestPage() {
           <RightPanel req={reqMeta} onReject={handleReject} />
         </div>
       </div>
+
+      {/* ── Reject confirmation modal ── */}
+      {showRejectModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={handleRejectCancel}>
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-[440px] mx-4 p-6 flex flex-col gap-4" onClick={e => e.stopPropagation()}>
+            <h2 className="text-lg font-medium text-[#191919] leading-[22px] m-0" style={{ fontFamily: 'var(--font-extended)' }}>
+              Отклонить заявку?
+            </h2>
+            <p className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] m-0">
+              Заявка будет удалена из списка. Укажите причину отклонения — она будет отправлена автору.
+            </p>
+            <textarea
+              value={rejectReason}
+              onChange={e => setRejectReason(e.target.value)}
+              placeholder="Причина отклонения..."
+              className="w-full h-28 px-3.5 py-3 rounded-xl border border-[rgba(25,25,25,0.15)] text-sm text-[#191919] leading-[18px] tracking-[0.14px] resize-none outline-none focus:border-[#835de1] transition-colors placeholder:text-[#949494]"
+            />
+            <div className="flex items-center justify-end gap-3 pt-1">
+              <button
+                onClick={handleRejectCancel}
+                className="h-10 px-4 rounded-lg bg-[rgba(25,25,25,0.05)] text-sm font-medium text-[#191919] leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[rgba(25,25,25,0.1)] transition-colors"
+              >
+                Отмена
+              </button>
+              <button
+                onClick={handleRejectConfirm}
+                className="h-10 px-4 rounded-lg bg-[#191919] text-sm font-medium text-white leading-[18px] tracking-[0.14px] border-none cursor-pointer hover:bg-[#333] transition-colors"
+              >
+                Отклонить
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

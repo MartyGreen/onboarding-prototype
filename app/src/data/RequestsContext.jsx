@@ -222,12 +222,16 @@ export function RequestsProvider({ children }) {
     setRequests(prev => prev.map(r => r.id === id ? { ...r, ...updates } : r));
   }, []);
 
+  const removeRequest = useCallback((id) => {
+    setRequests(prev => prev.filter(r => r.id !== id));
+  }, []);
+
   const getRequest = useCallback((id) => {
     return requests.find(r => r.id === id) || null;
   }, [requests]);
 
   return (
-    <RequestsContext.Provider value={{ requests, addRequest, updateRequest, getRequest }}>
+    <RequestsContext.Provider value={{ requests, addRequest, updateRequest, removeRequest, getRequest }}>
       {children}
     </RequestsContext.Provider>
   );
