@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useRequests } from '../data/RequestsContext';
 
 /* ───────── fallback data (for direct URL access when context is empty) ───────── */
@@ -134,6 +134,7 @@ export default function DutyRequestPage() {
               <TableCard
                 key={idx}
                 table={table}
+                docId={ctxRequest?.docId}
                 statusLabel={tblInfo.label}
                 statusBg={tblInfo.bg}
                 statusColor={tblInfo.color}
@@ -188,7 +189,7 @@ export default function DutyRequestPage() {
 
 
 /* ───────── TableCard ───────── */
-function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssign }) {
+function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned, onAssign }) {
   const [activeTab, setActiveTab] = useState('columns');
   const [showAll, setShowAll] = useState(false);
 
@@ -200,9 +201,15 @@ function TableCard({ table, statusLabel, statusBg, statusColor, assigned, onAssi
     <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] pt-[14px] pb-5 px-5">
       {/* Table name + status tag */}
       <div className="flex items-center gap-4 py-3">
-        <span className="flex-1 text-lg font-medium leading-[22px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
-          {table.name}
-        </span>
+        {docId ? (
+          <Link to={`/documents/${docId}`} className="flex-1 text-lg font-medium leading-[22px] text-[#191919] hover:text-[#835de1] transition-colors no-underline" style={{ fontFamily: 'var(--font-extended)' }}>
+            {table.name}
+          </Link>
+        ) : (
+          <span className="flex-1 text-lg font-medium leading-[22px] text-[#191919]" style={{ fontFamily: 'var(--font-extended)' }}>
+            {table.name}
+          </span>
+        )}
         <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap"
           style={{ backgroundColor: statusBg, color: statusColor }}>
           {statusLabel}
