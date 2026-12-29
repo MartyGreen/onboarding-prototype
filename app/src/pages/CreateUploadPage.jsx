@@ -336,13 +336,6 @@ export default function CreateUploadPage() {
             Отменить
           </button>
           <button type="button" onClick={() => {
-              updateDocument(docId, {
-                dwhPending: true,
-                dwhEntries: [
-                  { system: 'GREENPLUM', table: 'DWH_EXPAND_131', status: 'pending' },
-                ],
-              });
-
               // Helper: build a table entry with full form data from a ref
               const buildTable = (name, ref) => {
                 const st = ref?.current;
@@ -368,12 +361,21 @@ export default function CreateUploadPage() {
                 }
               });
 
-              addRequest({
+              const reqId = addRequest({
                 docId,
                 comment,
                 tables: reqTables,
                 author: 'Бесстрашный исследователь',
               });
+
+              updateDocument(docId, {
+                dwhPending: true,
+                dwhRequestId: reqId,
+                dwhEntries: [
+                  { system: 'GREENPLUM', table: 'DWH_EXPAND_131', status: 'pending' },
+                ],
+              });
+
               navigate(`/document/${docId}?submitted=true`);
             }}
             className="w-[335px] h-[50px] rounded-[10px] bg-[#835de1] text-[18px] leading-[22px] font-medium text-white hover:bg-[#7249d1] transition-colors"

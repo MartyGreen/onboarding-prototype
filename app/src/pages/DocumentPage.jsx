@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useDocuments } from '../data/DocumentsContext';
+import { useRequests } from '../data/RequestsContext';
 import AddFieldModal from '../components/AddFieldModal';
 import WarningTooltip from '../components/WarningTooltip';
 import { useAlert } from '../components/SuccessAlert';
@@ -202,6 +203,7 @@ export default function DocumentPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { documents, updateDocument, statusConfig, toggleStarred, fieldLinks, tableOrigins } = useDocuments();
+  const { requests } = useRequests();
   const { showAlert } = useAlert();
   const { collection, addToCollection, removeFromCollection, isInCollection, clearCollection, groupedByDoc } = useCollection();
   const [isCollectionOpen, setIsCollectionOpen] = useState(false);
@@ -1499,6 +1501,22 @@ export default function DocumentPage() {
                 </div>
               </div>
 
+              {/* Link to request */}
+              {doc.dwhRequestId && (
+                <div
+                  className="flex items-center gap-3 py-2 cursor-pointer hover:bg-[rgba(25,25,25,0.03)] rounded-lg transition-colors -mx-1 px-1"
+                  onClick={() => navigate(`/uploads/request/${doc.dwhRequestId}`)}
+                >
+                  <div className="flex-1 flex flex-col gap-[2px]">
+                    <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Заявка</span>
+                    <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#835de1]">{doc.dwhRequestId}</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                    <path d="M6 4L10 8L6 12" stroke="#835de1" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+              )}
+
               {/* Cancel request button + Schedule */}
               <div className="flex flex-col gap-2">
                 <div className="flex flex-col pb-[14px]">
@@ -1602,8 +1620,23 @@ export default function DocumentPage() {
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${showPreviousRequests ? 'rotate-180' : ''}`}><path d="M4 6L8 10L12 6" stroke="#191919" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 </div>
                 {showPreviousRequests && (<div className="flex flex-col gap-1 pb-2">
-                  <div className="flex items-center gap-3 py-1.5"><div className="flex-1 flex flex-col gap-[1px]"><span className="text-sm font-medium text-[#191919]">Заявка #1024</span><span className="text-xs text-[#676767]">12.11.2026 — Выполнена</span></div><span className="inline-flex items-center px-1.5 h-[18px] rounded text-[11px] font-medium" style={{ backgroundColor: 'rgba(92,173,154,0.15)', color: '#5cad9a' }}>OK</span></div>
-                  <div className="flex items-center gap-3 py-1.5"><div className="flex-1 flex flex-col gap-[1px]"><span className="text-sm font-medium text-[#191919]">Заявка #985</span><span className="text-xs text-[#676767]">01.11.2026 — Отклонена</span></div><span className="inline-flex items-center px-1.5 h-[18px] rounded text-[11px] font-medium" style={{ backgroundColor: 'rgba(215,75,75,0.15)', color: '#d74b4b' }}>Откл.</span></div>
+                  {requests.filter(r => r.docId === id).length > 0 ? (
+                    requests.filter(r => r.docId === id).map(r => {
+                      const statusCfg = { pending: { label: 'Ожидает', bg: 'rgba(232,165,48,0.15)', color: '#E8A530' }, assigned: { label: 'В работе', bg: 'rgba(131,93,225,0.15)', color: '#835de1' }, done: { label: 'OK', bg: 'rgba(92,173,154,0.15)', color: '#5cad9a' }, rejected: { label: 'Откл.', bg: 'rgba(215,75,75,0.15)', color: '#d74b4b' } };
+                      const st = statusCfg[r.status] || statusCfg.pending;
+                      return (
+                        <div key={r.id} className="flex items-center gap-3 py-1.5 cursor-pointer hover:bg-[rgba(25,25,25,0.03)] rounded-lg transition-colors -mx-1 px-1" onClick={() => navigate(`/uploads/request/${r.id}`)}>
+                          <div className="flex-1 flex flex-col gap-[1px]">
+                            <span className="text-sm font-medium text-[#835de1]">{r.id}</span>
+                            <span className="text-xs text-[#676767]">{r.createdAt} — {st.label}</span>
+                          </div>
+                          <span className="inline-flex items-center px-1.5 h-[18px] rounded text-[11px] font-medium" style={{ backgroundColor: st.bg, color: st.color }}>{st.label}</span>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <span className="text-sm text-[#676767] py-1">Нет заявок</span>
+                  )}
                 </div>)}
               </div>
               <div className="h-px bg-[rgba(25,25,25,0.2)]" />
