@@ -3,11 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useBiApiMethods } from '../data/BiApiMethodsContext';
 import { useRequests } from '../data/RequestsContext';
 
-const methodStatusStyles = {
-  'Одобрен': { bg: '#ddf8ef', color: '#5cad9a' },
-  'На проверке': { bg: '#e1e1e1', color: '#676767' },
-  'Отклонён': { bg: '#f98e88', color: '#ffffff' },
-};
 
 const uploadStatusStyles = {
   'Успешно': { bg: '#ddf8ef', color: '#5cad9a' },
@@ -42,13 +37,6 @@ const mockDuty = {
 };
 
 
-function CheckCircleIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-      <path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM16.7071 10.7071L11.7071 15.7071C11.3166 16.0976 10.6834 16.0976 10.2929 15.7071L7.29289 12.7071C6.90237 12.3166 6.90237 11.6834 7.29289 11.2929C7.68342 10.9024 8.31658 10.9024 8.70711 11.2929L11 13.5858L15.2929 9.29289C15.6834 8.90237 16.3166 8.90237 16.7071 9.29289C17.0976 9.68342 17.0976 10.3166 16.7071 10.7071Z" fill="white" fillOpacity="0.5"/>
-    </svg>
-  );
-}
 
 function UploadArrowIcon({ color = '#676767' }) {
   return (
@@ -193,20 +181,16 @@ export default function UploadsPage() {
 
 
 function DutyCard({ duty }) {
+  const basePath = import.meta.env.BASE_URL;
   return (
     <div className="flex items-center gap-3 mt-6 px-5 py-3 bg-white rounded-xl shadow-[0px_4px_8px_rgba(0,0,0,0.05)] max-w-[555px]">
-      <div className="flex items-center -space-x-2.5">
-        {duty.current.avatars.map((color, i) => (
-          <div key={i} className="w-10 h-10 shrink-0 relative" style={{ zIndex: duty.current.avatars.length - i }}>
-            <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 0C33.6364 0 40 6.36364 40 20C40 33.6364 33.6364 40 20 40C6.36364 40 0 33.6364 0 20C0 6.36364 6.36364 0 20 0Z" fill={color} opacity={i === 0 ? 0.3 : 1} />
-            </svg>
-            <CheckCircleIcon />
-          </div>
-        ))}
-      </div>
+      <img
+        src={`${basePath}assets/avatar-boy.jpg`}
+        alt={duty.current.name}
+        className="w-10 h-10 rounded-full object-cover shrink-0"
+      />
       <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-        <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Текущий дежурный</span>
+        <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Дежурный</span>
         <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">{duty.current.name}</span>
       </div>
       <div className="flex items-center gap-3 shrink-0">
@@ -271,27 +255,26 @@ function MethodsCard({ topMethods, navigate }) {
       <div className="flex items-center px-3.5 py-2 gap-2.5 cursor-grab active:cursor-grabbing">
         <LinesVerticalIcon />
         <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Методы API</span>
-        <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Статус</span>
+        <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Ожидание</span>
       </div>
       <div className="h-px bg-[rgba(25,25,25,0.1)]" />
       <div className="flex-1 overflow-y-auto">
-        {topMethods.map((m) => {
-          const st = methodStatusStyles[m.status] || methodStatusStyles['На проверке'];
-          return (
-            <div key={m.id} onClick={() => navigate(`/api/${m.id}`)}
-              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
-              <div className="w-10 h-10 shrink-0 relative">
-                <svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 0C33.6364 0 40 6.36364 40 20C40 33.6364 33.6364 40 20 40C6.36364 40 0 33.6364 0 20C0 6.36364 6.36364 0 20 0Z" fill={m.avatarColor}/></svg>
-                <CheckCircleIcon />
-              </div>
-              <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-                <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{m.name}</span>
-                <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{m.description}</span>
-              </div>
-              <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0"
-                style={{ backgroundColor: st.bg, color: st.color }}>{m.status}</span>
-            </div>);
-        })}
+        {topMethods.map((m) => (
+          <div key={m.id} onClick={() => navigate(`/api/${m.id}`)}
+            className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-[rgba(25,25,25,0.05)] flex items-center justify-center">
+              <UploadArrowIcon color="#676767" />
+            </div>
+            <div className="flex-1 flex flex-col gap-0.5 min-w-0">
+              <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{m.name}</span>
+              <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{m.description}</span>
+            </div>
+            <span className="text-sm text-[#191919] leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0">{m.version || '00.09.07'}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+              <path d="M6 4L10 8L6 12" stroke="#c8c8c8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+        ))}
       </div>
     </>
   );
@@ -331,18 +314,12 @@ function RequestsCard() {
   const navigate = useNavigate();
   const { requests } = useRequests();
 
-  const statusMap = {
-    pending:  { label: 'Ожидает',    bg: '#FFF3DC', color: '#E8A530' },
-    assigned: { label: 'Назначена',  bg: '#EDE5FB', color: '#835de1' },
-    rejected: { label: 'Отклонена',  bg: '#f98e88', color: '#ffffff' },
-    done:     { label: 'Выполнена',  bg: '#ddf8ef', color: '#5cad9a' },
-  };
-
   return (
     <>
       <div className="flex items-center px-3.5 py-2 gap-2.5 cursor-grab active:cursor-grabbing">
         <LinesVerticalIcon />
-        <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Заявки</span>
+        <span className="flex-1 text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">Запросы на затягивание</span>
+        <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Ожидание</span>
       </div>
       <div className="h-px bg-[rgba(25,25,25,0.1)]" />
       {requests.length === 0 ? (
@@ -352,23 +329,15 @@ function RequestsCard() {
       ) : (
         <div className="flex-1 overflow-y-auto">
           {requests.map((r) => {
-            const st = statusMap[r.status] || statusMap.pending;
-            const tableName = r.tables?.[0]?.name || '—';
+            const tableCount = r.tables?.length || 0;
             return (
               <div key={r.id} onClick={() => navigate(`/uploads/request/${r.id}`)}
-                className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
-                <div className="w-10 h-10 shrink-0 rounded-lg bg-[rgba(232,165,48,0.1)] flex items-center justify-center">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M4 4H16V13H10L7 16V13H4V4Z" stroke="#E8A530" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                    <path d="M7 8H13M7 10.5H11" stroke="#E8A530" strokeWidth="1.3" strokeLinecap="round"/>
-                  </svg>
-                </div>
+                className="flex items-center gap-3 px-3.5 py-3 hover:bg-[rgba(25,25,25,0.02)] cursor-pointer transition-colors">
                 <div className="flex-1 flex flex-col gap-0.5 min-w-0">
                   <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px] truncate">{r.id}</span>
-                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px] truncate">{tableName} · {r.createdAt}</span>
+                  <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">{tableCount} {tableCount === 1 ? 'таблица' : tableCount < 5 ? 'таблицы' : 'таблиц'}</span>
                 </div>
-                <span className="inline-flex items-center px-2 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0"
-                  style={{ backgroundColor: st.bg, color: st.color }}>{st.label}</span>
+                <span className="text-sm text-[#191919] leading-[18px] tracking-[0.14px] whitespace-nowrap shrink-0">{r.createdAt || '2 месяца, 22 дня'}</span>
               </div>
             );
           })}
