@@ -375,7 +375,7 @@ function CellRow({ icon, iconBg, avatarLabel, title, description, rightAccessory
   );
 }
 
-/* ───────── RightPanel ───────── */
+/* ───────── RightPanel (Figma 7991:40334) ───────── */
 function RightPanel({ req, onReject }) {
   const basePath = import.meta.env.BASE_URL;
 
@@ -389,88 +389,60 @@ function RightPanel({ req, onReject }) {
         Отклонить заявку
       </button>
 
-      {/* Duty officer — Cell with avatar */}
-      <CellRow
-        avatarLabel="ДМ"
-        iconBg="#F2C94C"
-        title={null}
-        description={
-          <div className="flex flex-col gap-[2px]">
-            <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919] truncate">
-              {req.dutyOfficer.name}
-            </span>
-            <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">
-              {req.dutyOfficer.requests} заявка
-            </span>
-          </div>
-        }
-      />
+      {/* Author — photo avatar 40×40 + label "Автор" + name */}
+      <div className="flex items-center gap-3 py-2">
+        <img
+          src={`${basePath}assets/avatar-girl.jpg`}
+          alt={req.author}
+          className="w-10 h-10 rounded-full object-cover shrink-0"
+        />
+        <div className="flex flex-col gap-[2px] flex-1 min-w-0">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Автор</span>
+          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919] truncate">
+            {req.author}
+          </span>
+        </div>
+      </div>
 
       {/* Divider */}
-      <div className="h-px bg-[rgba(25,25,25,0.2)]" />
+      <div style={{ height: 0.5, background: 'rgba(25,25,25,0.2)' }} />
 
-      {/* Info block — Cell rows with icons */}
-      <div className="flex flex-col gap-3">
-        {/* Статус */}
-        <CellRow
-          icon={`${basePath}assets/icon-check-circle.svg`}
-          iconBg="rgba(92,173,154,0.12)"
-          title="Статус"
-          description={
-            <span
-              className="inline-flex items-center self-start px-2.5 h-6 rounded-md text-[13px] font-medium leading-[18px] tracking-[0.14px]"
-              style={{ backgroundColor: req.statusBg, color: req.statusColor }}
-            >
-              {req.statusLabel}
-            </span>
-          }
-        />
+      {/* Info block — flat label+value cells, NO icons (Figma 7991:40345) */}
+      <div className="flex flex-col gap-4 py-2">
+        {/* Статус заявки + badge */}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Статус заявки</span>
+          <span
+            className="inline-flex items-center self-start px-1.5 rounded-[6px] text-xs font-medium leading-[15px] tracking-[0.01em]"
+            style={{ backgroundColor: req.statusBg, color: req.statusColor, paddingTop: 2, paddingBottom: 3 }}
+          >
+            {req.statusLabel}
+          </span>
+        </div>
 
-        {/* Автор заявки */}
-        <CellRow
-          icon={`${basePath}assets/icon-person.svg`}
-          iconBg="rgba(131,93,225,0.1)"
-          title="Автор заявки"
-          description={
-            <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">
-              {req.author}
-            </span>
-          }
-        />
+        {/* Создано */}
+        <div className="flex flex-col gap-[2px] min-h-[40px] justify-center">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Создано</span>
+          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">
+            {req.createdAt}
+          </span>
+        </div>
 
-        {/* Дата */}
-        <CellRow
-          icon={`${basePath}assets/icon-clock.svg`}
-          iconBg="rgba(25,25,25,0.05)"
-          title="Когда"
-          description={
-            <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#191919]">
-              {req.createdAt}
-            </span>
-          }
-        />
+        {/* Обновлено */}
+        <div className="flex flex-col gap-[2px] min-h-[40px] justify-center">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Обновлено</span>
+          <span className="text-base font-medium leading-5 tracking-[0.16px] text-[#191919]">
+            минуту назад
+          </span>
+        </div>
 
-        {/* Jira */}
-        <CellRow
-          icon={`${basePath}assets/icon-integration.svg`}
-          iconBg="rgba(131,93,225,0.1)"
-          title="Задача в Jira"
-          description={
-            <div className="flex items-center gap-1">
-              <span className="text-sm font-medium leading-[18px] tracking-[0.14px] text-[#835de1] cursor-pointer">
-                {req.jira.key}
-              </span>
-              <span className="text-sm leading-[18px] tracking-[0.14px] text-[#191919]">
-                – {req.jira.label}
-              </span>
-            </div>
-          }
-          rightAccessory={
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-[#676767]">
-              <path d="M6 4L10 8L6 12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          }
-        />
+        {/* Задача в Jira */}
+        <div className="flex flex-col gap-[2px] min-h-[40px] justify-center">
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">Задача в Jira</span>
+          <a href="#" className="text-base font-medium leading-5 tracking-[0.16px] text-[#835de1] no-underline">
+            {req.jira.key} – {req.jira.label}
+          </a>
+        </div>
       </div>
     </div>
   );
