@@ -196,6 +196,71 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
   const columns = table.fields;
   const totalColumns = columns.length;
   const canToggle = totalColumns > 4;
+  const hasEmptyDescriptions = columns.some(c => !c.description || c.description.trim() === '');
+  const hasTableDescription = !!(table.description && table.description.trim());
+
+  /* AI suggestions state */
+  const [suggestions, setSuggestions] = useState({});
+  const [generatingIdx, setGeneratingIdx] = useState(null);
+  const [generatingAllFields, setGeneratingAllFields] = useState(false);
+  const [suggestedTableDesc, setSuggestedTableDesc] = useState(null);
+  const [generatingTableDesc, setGeneratingTableDesc] = useState(false);
+
+  /* AI field descriptions map */
+  const aiFieldDescs = {
+    step_name: 'Название этапа адаптационного процесса (welcome-встреча, обучение, аттестация и т.д.)',
+    step_status: 'Текущий статус шага: pending — ожидает, done — пройден, skipped — пропущен',
+    completed_at: 'Дата и время завершения шага онбординга сотрудником',
+    mentor_id: 'ID ментора, закреплённого за новым сотрудником на данном шаге',
+    employee_id: 'Уникальный идентификатор сотрудника из HR-системы',
+    started_at: 'Дата и время начала прохождения шага',
+    report_date: 'Дата отчётного периода для агрегированных метрик',
+    channel: 'Канал продаж: online, offline, marketplace, B2B',
+    revenue: 'Сумма выручки за отчётный период в валюте расчёта',
+    orders_count: 'Общее количество заказов за отчётный период',
+    region_code: 'Код региона по внутреннему классификатору компании',
+    session_id: 'Уникальный идентификатор пользовательской сессии',
+    utm_source: 'Источник трафика из UTM-разметки рекламной кампании',
+    device_type: 'Тип устройства пользователя: desktop, mobile, tablet',
+  };
+  const getFieldDesc = (name) => aiFieldDescs[name] || `Описание поля ${name}`;
+
+  const handleGenerateField = (idx) => {
+    const field = columns[idx];
+    if (!field) return;
+    setGeneratingIdx(idx);
+    setTimeout(() => {
+      setSuggestions(prev => ({ ...prev, [idx]: getFieldDesc(field.name) }));
+      setGeneratingIdx(null);
+    }, 1200);
+  };
+
+  const handleGenerateAllFields = () => {
+    setGeneratingAllFields(true);
+    setTimeout(() => {
+      const s = {};
+      columns.forEach((col, idx) => {
+        if (!col.description || col.description.trim() === '') {
+          s[idx] = getFieldDesc(col.name);
+        }
+      });
+      setSuggestions(prev => ({ ...prev, ...s }));
+      setGeneratingAllFields(false);
+    }, 1500);
+  };
+
+  const handleGenerateTableDesc = () => {
+    setGeneratingTableDesc(true);
+    setTimeout(() => {
+      const schema = table.name.split('.')[0] || '';
+      const tblName = table.name.split('.').pop() || table.name;
+      const tech = table.technology || 'хранилище данных';
+      setSuggestedTableDesc(
+        `Таблица ${tblName} в схеме ${schema} содержит данные, загружаемые в ${tech}. Используется для аналитической отчётности и витрин данных.`
+      );
+      setGeneratingTableDesc(false);
+    }, 1500);
+  };
 
   return (
     <div className="bg-white rounded-[20px] shadow-[0px_4px_16px_rgba(0,0,0,0.05)] pt-[14px] pb-5 px-5">
@@ -232,6 +297,59 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
             <span className="text-sm font-medium text-[#5cad9a] leading-[18px]">Назначено на вас</span>
           </div>
         )}
+
+      {/* Table description — AI suggestion for empty */}
+      <div className="flex flex-col gap-2 py-2 mb-1">
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Описание таблицы</span>
+          {!hasTableDescription && !suggestedTableDesc && (
+            <button
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1] disabled:opacity-60 disabled:cursor-default"
+              style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
+              disabled={generatingTableDesc}
+              onClick={handleGenerateTableDesc}
+            >
+              {generatingTableDesc ? (
+                <span className="inline-block w-4 h-4 border-2 border-[#835de1] border-t-transparent rounded-full animate-spin shrink-0" />
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                  <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                  <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                </svg>
+              )}
+              Сгенерировать описание
+            </button>
+          )}
+        </div>
+        {suggestedTableDesc ? (
+          <div className="bg-[rgba(131,93,225,0.06)] rounded-xl px-4 py-3">
+            <span className="text-base text-[#835de1] leading-5 tracking-[0.16px] italic">
+              {suggestedTableDesc}
+            </span>
+            <div className="flex items-center gap-2 mt-2">
+              <button
+                className="flex items-center gap-1 px-2.5 py-1 rounded-md border-none cursor-pointer text-xs font-medium transition-colors bg-[#835de1] text-white hover:bg-[#6b45c9]"
+                onClick={() => setSuggestedTableDesc(null)}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                Принять
+              </button>
+              <button
+                className="flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#c4c4c4] cursor-pointer text-xs font-medium transition-colors bg-white text-[#676767] hover:bg-[rgba(25,25,25,0.05)] hover:text-[#191919]"
+                onClick={() => setSuggestedTableDesc(null)}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+                Отклонить
+              </button>
+            </div>
+          </div>
+        ) : hasTableDescription ? (
+          <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{table.description}</span>
+        ) : (
+          <span className="text-sm leading-[18px] tracking-[0.14px] text-[#949494] italic">Описание не заполнено</span>
+        )}
+      </div>
+
       {/* Table metadata: technology, frequency, clarification */}
       <div className="flex flex-col gap-2 py-2">
         {table.technology && (
@@ -289,13 +407,38 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
       </div>
       {/* Columns table */}
       {activeTab === 'columns' && (
-        <ColumnsTable
-          allColumns={columns}
-          totalColumns={totalColumns}
-          showAll={showAll}
-          canToggle={canToggle}
-          onToggle={() => setShowAll(prev => !prev)}
-        />
+        <>
+          {hasEmptyDescriptions && Object.keys(suggestions).length === 0 && (
+            <div className="flex justify-end mb-3">
+              <button
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors bg-[rgba(131,93,225,0.08)] hover:bg-[rgba(131,93,225,0.15)] text-[#835de1] disabled:opacity-60 disabled:cursor-default"
+                style={{ fontSize: 13, fontWeight: 500, lineHeight: '16px' }}
+                disabled={generatingAllFields}
+                onClick={handleGenerateAllFields}
+              >
+                {generatingAllFields ? (
+                  <span className="inline-block w-4 h-4 border-2 border-[#835de1] border-t-transparent rounded-full animate-spin shrink-0" />
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                    <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                    <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+                  </svg>
+                )}
+                Сгенерировать все описания
+              </button>
+            </div>
+          )}
+          <ColumnsTable
+            allColumns={columns}
+            totalColumns={totalColumns}
+            showAll={showAll}
+            canToggle={canToggle}
+            onToggle={() => setShowAll(prev => !prev)}
+            suggestions={suggestions}
+            onGenerateField={handleGenerateField}
+            generatingIdx={generatingIdx}
+          />
+        </>
       )}
       {/* Keys table */}
       {activeTab === 'keys' && <KeysTable keys={fallbackKeys} />}
@@ -305,7 +448,7 @@ function TableCard({ table, docId, statusLabel, statusBg, statusColor, assigned,
 
 
 /* ───────── ColumnsTable ───────── */
-function ColumnsTable({ allColumns, totalColumns, showAll, canToggle, onToggle }) {
+function ColumnsTable({ allColumns, totalColumns, showAll, canToggle, onToggle, suggestions, onGenerateField, generatingIdx }) {
   const visibleColumns = allColumns.slice(0, 4);
   const hiddenColumns = allColumns.slice(4);
 
@@ -332,7 +475,13 @@ function ColumnsTable({ allColumns, totalColumns, showAll, canToggle, onToggle }
       </div>
       {/* Always-visible rows */}
       {visibleColumns.map((col, idx) => (
-        <ColumnRow key={idx} col={col} />
+        <ColumnRow
+          key={idx}
+          col={col}
+          aiSuggestion={suggestions[idx]}
+          onGenerate={() => onGenerateField(idx)}
+          generating={generatingIdx === idx}
+        />
       ))}
       {/* Animated collapsible rows */}
       {hiddenColumns.length > 0 && (
@@ -345,7 +494,13 @@ function ColumnsTable({ allColumns, totalColumns, showAll, canToggle, onToggle }
           }}
         >
           {hiddenColumns.map((col, idx) => (
-            <ColumnRow key={idx + 4} col={col} />
+            <ColumnRow
+              key={idx + 4}
+              col={col}
+              aiSuggestion={suggestions[idx + 4]}
+              onGenerate={() => onGenerateField(idx + 4)}
+              generating={generatingIdx === idx + 4}
+            />
           ))}
         </div>
       )}
@@ -365,7 +520,8 @@ function ColumnsTable({ allColumns, totalColumns, showAll, canToggle, onToggle }
 }
 
 /* single column row — extracted to keep ColumnsTable clean */
-function ColumnRow({ col }) {
+function ColumnRow({ col, aiSuggestion, onGenerate, generating }) {
+  const isEmpty = !col.description || col.description.trim() === '';
   return (
     <div className="flex gap-0.5 mt-0.5">
       <div className="bg-[rgba(25,25,25,0.05)] w-[300px] shrink-0 px-5 py-2.5 flex flex-col gap-[2px]">
@@ -373,7 +529,28 @@ function ColumnRow({ col }) {
         <span className="text-sm leading-[18px] tracking-[0.14px] text-[#676767]">{col.type}</span>
       </div>
       <div className="bg-[rgba(25,25,25,0.05)] flex-1 px-5 py-2.5 flex items-center">
-        <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{col.description}</span>
+        {aiSuggestion ? (
+          <span className="text-base leading-5 tracking-[0.16px] text-[#835de1] italic">{aiSuggestion}</span>
+        ) : isEmpty ? (
+          <button
+            onClick={onGenerate}
+            disabled={generating}
+            className="flex items-center gap-1.5 px-0 py-0 border-none bg-transparent cursor-pointer text-[#835de1] hover:text-[#6b45c9] transition-colors disabled:opacity-60 disabled:cursor-default"
+            style={{ fontSize: 14, fontWeight: 500, lineHeight: '18px' }}
+          >
+            {generating ? (
+              <span className="inline-block w-3.5 h-3.5 border-2 border-[#835de1] border-t-transparent rounded-full animate-spin shrink-0" />
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <path d="M8 1L9.5 5.5L14 7L9.5 8.5L8 13L6.5 8.5L2 7L6.5 5.5L8 1Z" fill="currentColor" opacity="0.9"/>
+                <path d="M12.5 1.5L13.25 3.5L15 4L13.25 4.5L12.5 6.5L11.75 4.5L10 4L11.75 3.5L12.5 1.5Z" fill="currentColor" opacity="0.6"/>
+              </svg>
+            )}
+            Сгенерировать описание
+          </button>
+        ) : (
+          <span className="text-base leading-5 tracking-[0.16px] text-[#191919]">{col.description}</span>
+        )}
       </div>
     </div>
   );

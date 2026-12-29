@@ -4,7 +4,7 @@ const RequestsContext = createContext();
 const STORAGE_KEY = 'onboarding_requests';
 const SEQ_KEY = 'onboarding_requests_seq';
 const SEED_VERSION_KEY = 'onboarding_requests_seed_v';
-const SEED_VERSION = 2; // bump to reset localStorage from stale seed
+const SEED_VERSION = 3; // bump to reset localStorage from stale seed
 
 /* ───────── seed requests (5 заявок с разным наполнением) ───────── */
 const seedRequests = [
@@ -18,11 +18,11 @@ const seedRequests = [
         fields: [
           { name: 'id', type: 'bigint', description: 'Идентификатор записи' },
           { name: 'employee_id', type: 'bigint', description: 'ID сотрудника' },
-          { name: 'step_name', type: 'varchar(100)', description: 'Название шага онбординга' },
-          { name: 'step_status', type: 'varchar(30)', description: 'Статус шага: pending, done, skipped' },
+          { name: 'step_name', type: 'varchar(100)', description: '' },
+          { name: 'step_status', type: 'varchar(30)', description: '' },
           { name: 'started_at', type: 'timestamp', description: 'Начало шага' },
-          { name: 'completed_at', type: 'timestamp', description: 'Завершение шага' },
-          { name: 'mentor_id', type: 'bigint', description: 'ID ментора' },
+          { name: 'completed_at', type: 'timestamp', description: '' },
+          { name: 'mentor_id', type: 'bigint', description: '' },
         ],
         technology: 'Greenplum ТБ',
         frequency: 'Ежедневно',
