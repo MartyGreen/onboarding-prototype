@@ -183,7 +183,7 @@ export default function UploadsPage() {
 function DutyCard({ duty }) {
   const basePath = import.meta.env.BASE_URL;
   return (
-    <div className="flex items-center gap-3 mt-6 px-5 py-3 bg-white rounded-xl shadow-[0px_4px_8px_rgba(0,0,0,0.05)] max-w-[555px]">
+    <div className="flex items-center gap-3 mt-6 px-5 py-3 bg-white rounded-xl shadow-[0px_4px_8px_rgba(0,0,0,0.05)] max-w-[500px]">
       <img
         src={`${basePath}assets/avatar-boy.jpg`}
         alt={duty.current.name}
@@ -238,7 +238,7 @@ function DutyDashboard({ topMethods, navigate, cardOrder, dragIdx, dropIndicator
                   ? 'opacity-30 scale-[0.97] border-2 border-dashed border-[#c4b5e3] bg-[#f5f0ff] shadow-none'
                   : 'bg-white shadow-[0px_4px_16px_rgba(0,0,0,0.05)]'
               }`}
-              style={{ flex: key === 'requests' ? '0 0 auto' : '1 1 0%', maxWidth: key === 'requests' ? 362 : 555 }}
+              style={{ flex: '1 1 0%', maxWidth: 500 }}
             >
               {!isDragging && cardMap[key]}
             </div>
