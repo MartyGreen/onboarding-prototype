@@ -33,7 +33,8 @@ const mockCalculations = [
 ];
 
 const mockDuty = {
-  current: { name: 'Дежур Мажорный', daysLeft: 3, avatars: ['#F2C94C', '#7AC6B2'] },
+  current: { name: 'Дежур Мажорный', daysLeft: 3, avatar: 'avatar-boy.jpg' },
+  next: { name: 'Алексей Петров', avatar: 'avatar-boy-2.jpg' },
 };
 
 
@@ -184,11 +185,23 @@ function DutyCard({ duty }) {
   const basePath = import.meta.env.BASE_URL;
   return (
     <div className="flex items-center gap-3 mt-6 px-5 py-3 bg-white rounded-xl shadow-[0px_4px_8px_rgba(0,0,0,0.05)] max-w-[500px]">
-      <img
-        src={`${basePath}assets/avatar-boy.jpg`}
-        alt={duty.current.name}
-        className="w-10 h-10 rounded-full object-cover shrink-0"
-      />
+      <div className="flex items-center -space-x-2.5 shrink-0">
+        <img
+          src={`${basePath}assets/${duty.current.avatar}`}
+          alt={duty.current.name}
+          className="w-10 h-10 rounded-full object-cover relative z-[2]"
+        />
+        <div className="relative group z-[1]">
+          <img
+            src={`${basePath}assets/${duty.next.avatar}`}
+            alt={duty.next.name}
+            className="w-10 h-10 rounded-full object-cover opacity-50 cursor-pointer"
+          />
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-[#191919] text-white text-xs rounded-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity">
+            {duty.next.name}
+          </div>
+        </div>
+      </div>
       <div className="flex-1 flex flex-col gap-0.5 min-w-0">
         <span className="text-sm text-[#676767] leading-[18px] tracking-[0.14px]">Дежурный</span>
         <span className="text-base font-medium text-[#191919] leading-5 tracking-[0.16px]">{duty.current.name}</span>
